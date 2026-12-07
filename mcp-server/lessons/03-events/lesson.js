@@ -5,6 +5,7 @@ export default {
   id: 'events',
   title: 'Events: child to parent',
   summary: 'Let a child component tell its parent something happened, with @Event and @Listen.',
+  example: 'src/examples/03-events/star-rating.tsx and src/examples/03-events/rating-panel.tsx',
   concept: `
 Props carry data down. Events carry messages up.
 

@@ -45,6 +45,8 @@ export class NewsletterForm {
 }
 ```
 
+The full, commented worked example is in your project at `src/examples/04-forms/newsletter-form.tsx`. Run `npm start` and open http://localhost:3333/examples.html to see it running.
+
 ## Key terms
 - **Controlled input**: an input whose `value` comes from state and whose changes update state.
 - **onInput**: fires on every keystroke. `onChange` on a text input fires only when it loses focus.

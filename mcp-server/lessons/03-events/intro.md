@@ -36,6 +36,8 @@ onRated(event: CustomEvent<number>) {
 <star-rating onRated={e => (this.rating = e.detail)}></star-rating>
 ```
 
+The full, commented worked example is in your project at `src/examples/03-events/star-rating.tsx and src/examples/03-events/rating-panel.tsx`. Run `npm start` and open http://localhost:3333/examples.html to see it running.
+
 ## Key terms
 - **Event**: a named message that something happened.
 - **EventEmitter**: what `@Event()` gives you; call `.emit(value)` to fire it.

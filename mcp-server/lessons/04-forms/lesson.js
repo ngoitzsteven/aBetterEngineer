@@ -4,6 +4,7 @@ export default {
   id: 'forms',
   title: 'Forms and user input',
   summary: 'Handle typing and submitting: controlled inputs, preventDefault, validation and feedback.',
+  example: 'src/examples/04-forms/newsletter-form.tsx',
   concept: `
 Forms are how users give data to your app. Three ideas cover most of it:
 

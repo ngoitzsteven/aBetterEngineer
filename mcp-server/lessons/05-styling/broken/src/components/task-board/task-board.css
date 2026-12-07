@@ -23,3 +23,9 @@ ul {
 .remaining {
   color: #777;
 }
+
+.summary,
+.open-by-priority {
+  color: #777;
+  font-size: 0.875rem;
+}

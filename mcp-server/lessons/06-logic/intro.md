@@ -36,6 +36,8 @@ Testing a pure function is trivial:
 unpaidTotal([{ id: 1, total: 10, paid: false }, { id: 2, total: 5, paid: true }]); // 10
 ```
 
+The full, commented worked example is in your project at `src/examples/06-logic/orders.ts`. Run `npm start` and open http://localhost:3333/examples.html to see it running.
+
 ## Key terms
 - **Side effect**: anything a function does besides returning a value.
 - **filter**: returns a new array with the items that pass a test.

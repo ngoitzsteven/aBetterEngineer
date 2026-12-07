@@ -13,6 +13,7 @@ export default {
   id: 'styling',
   title: 'Styling: Shadow DOM, flexbox and custom properties',
   summary: 'Lay out rows with flexbox, style states, and share values with CSS custom properties.',
+  example: 'src/examples/05-styling/profile-card.css',
   concept: `
 Each component here uses Shadow DOM (shadow: true). Its CSS is scoped: styles inside cannot leak out, and page
 styles cannot leak in. Two consequences:

@@ -24,3 +24,9 @@ ul {
 .remaining {
   color: var(--muted-color);
 }
+
+.summary,
+.open-by-priority {
+  color: var(--muted-color);
+  font-size: 0.875rem;
+}

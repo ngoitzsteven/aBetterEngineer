@@ -1,0 +1,22 @@
+# Worked examples
+
+One small, heavily commented example per lesson. Each one shows the concept in a DIFFERENT setting from the
+task board, so you can study the pattern and then apply it yourself in the lesson.
+
+Run `npm start` and open http://localhost:3333/examples.html to see the components running.
+The `.ts` files (logic, data, debugging) are plain functions: read them, or paste them into the browser console.
+
+| Lesson | Example |
+|---|---|
+| 1. Components and props | `01-props/user-card.tsx` |
+| 2. State and immutability | `02-state/shopping-cart.tsx` |
+| 3. Events: child to parent | `03-events/star-rating.tsx` (child) and `03-events/rating-panel.tsx` (parent) |
+| 4. Forms and user input | `04-forms/newsletter-form.tsx` |
+| 5. Styling | `05-styling/profile-card.css` and `profile-card.tsx` |
+| 6. Pure functions | `06-logic/orders.ts` |
+| 7. Data manipulation | `07-data/sales.ts` |
+| 8. Debugging | `08-debugging/scores.ts` |
+| 9. Async data | `09-async/weather-widget.tsx` |
+| 10. Accessibility | `10-accessibility/toolbar-example.tsx` |
+
+Lessons never change these files.

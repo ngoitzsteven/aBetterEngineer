@@ -12,6 +12,7 @@ export default {
   id: 'logic',
   title: 'Pure functions and business logic',
   summary: 'Write filtering and counting logic as small pure functions, separate from the UI.',
+  example: 'src/examples/06-logic/orders.ts',
   concept: `
 Keep "what the app decides" separate from "how it looks". Business rules (which tasks are visible, how many are
 left) belong in plain functions, not inside render().

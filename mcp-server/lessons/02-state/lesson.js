@@ -4,6 +4,7 @@ export default {
   id: 'state',
   title: 'State and immutability',
   summary: 'Make the UI re-render when data changes, by using @State and replacing data instead of mutating it.',
+  example: 'src/examples/02-state/shopping-cart.tsx',
   concept: `
 State is data that belongs to a component and changes over time. When state changes, the component must render
 again so the screen matches the data.

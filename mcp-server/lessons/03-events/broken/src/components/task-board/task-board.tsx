@@ -1,6 +1,7 @@
 import { Component, Listen, State, h } from '@stencil/core';
 import { loadTasks } from '../../services/api';
 import { Filter, Task, countRemaining, createTask, filterTasks, sortTasks } from '../../utils/tasks';
+import { openByPriority, summarize } from '../../utils/stats';
 
 @Component({
   tag: 'task-board',
@@ -63,6 +64,12 @@ export class TaskBoard {
           ))}
         </ul>
         <p class="remaining">{countRemaining(this.tasks)} remaining</p>
+        <p class="summary">{summarize(this.tasks).percentDone}% done</p>
+        <ul class="open-by-priority">
+          {openByPriority(this.tasks).map(line => (
+            <li>{line}</li>
+          ))}
+        </ul>
       </main>
     );
   }

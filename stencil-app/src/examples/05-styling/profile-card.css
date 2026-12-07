@@ -1,0 +1,46 @@
+/* Example for lesson 5: Styling with Shadow DOM, flexbox and custom properties */
+
+/* :host is the <ex-profile-card> element itself.
+   Custom elements are display: inline by default, so make it a block. */
+:host {
+  display: block;
+  margin: 0.5rem 0;
+
+  /* Custom properties: define a value once, reuse it below.
+     A page can override it from outside: ex-profile-card { --accent: hotpink; } */
+  --accent: #2563eb;
+  --muted: #777;
+}
+
+/* Flexbox: children sit in a row. */
+.row {
+  display: flex;
+  align-items: center; /* centre on the cross (vertical) axis */
+  gap: 0.75rem;        /* space between children, no margins needed */
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* centre on the main (horizontal) axis */
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+}
+
+/* margin-left: auto eats all free space on the left, pushing the badge to the end. */
+.badge {
+  margin-left: auto;
+  color: var(--accent, blue); /* the second value is a fallback */
+}
+
+/* State-based styling: a class added from JSX changes the look. */
+.row.away .name {
+  color: var(--muted);
+  font-style: italic;
+}

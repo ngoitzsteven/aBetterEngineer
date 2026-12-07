@@ -135,6 +135,7 @@ server.registerTool(
         lesson.intro.trim(),
         '',
         '---',
+        `Worked example in your project: ${lesson.example}`,
         `When you are ready to practise, call start_lesson with lessonId "${lesson.id}". It will break the related code in your project for you to fix.`,
       ].join('\n'),
     );
@@ -172,6 +173,9 @@ server.registerTool(
         '## Your task',
         lesson.task.trim(),
         '',
+        '## Worked example',
+        `${lesson.example} shows the same concept in a different setting. Lessons never change it.`,
+        '',
         '## Files changed',
         ...lesson.files.map(f => `- ${f}`),
         '',
@@ -199,7 +203,7 @@ server.registerTool(
     const lesson = await currentLesson(resolveProjectDir(projectDir), lessonId);
     const n = Math.min(level, lesson.hints.length);
     const more = n < lesson.hints.length ? `\n\n(${lesson.hints.length - n} more hint level(s) available.)` : '';
-    return text(`Hint ${n} of ${lesson.hints.length} for "${lesson.title}":\n\n${lesson.hints[n - 1]}${more}`);
+    return text(`Hint ${n} of ${lesson.hints.length} for "${lesson.title}":\n\n${lesson.hints[n - 1]}${more}\n\nWorked example: ${lesson.example}`);
   }),
 );
 
