@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Worked examples</title>
+    <script type="module" src="/build/abe-task-board.esm.js"></script>
+    <script nomodule src="/build/abe-task-board.js"></script>
+    <style>
+      body { max-width: 40rem; margin: 2rem auto; font-family: system-ui, sans-serif; }
+      section { border-top: 1px solid #ddd; padding: 1rem 0; }
+      code { background: #f3f3f3; padding: 0 0.25rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Worked examples</h1>
+      <p>Each example is in <code>src/examples/</code>. Read the code next to the running component. <a href="/">Back to the task board</a></p>
+
+      <section>
+        <h2>1. Components and props</h2>
+        <p><code>01-props/user-card.tsx</code></p>
+        <ex-user-card name="Ada" age="36"></ex-user-card>
+        <ex-user-card name="Linus" age="28" role="Admin"></ex-user-card>
+      </section>
+
+      <section>
+        <h2>2. State and immutability</h2>
+        <p><code>02-state/shopping-cart.tsx</code></p>
+        <ex-shopping-cart></ex-shopping-cart>
+      </section>
+
+      <section>
+        <h2>3. Events: child to parent</h2>
+        <p><code>03-events/star-rating.tsx</code> and <code>03-events/rating-panel.tsx</code></p>
+        <ex-rating-panel></ex-rating-panel>
+      </section>
+
+      <section>
+        <h2>4. Forms and user input</h2>
+        <p><code>04-forms/newsletter-form.tsx</code></p>
+        <ex-newsletter-form></ex-newsletter-form>
+      </section>
+
+      <section>
+        <h2>5. Styling</h2>
+        <p><code>05-styling/profile-card.css</code>. The third card overrides <code>--accent</code> from the page.</p>
+        <ex-profile-card></ex-profile-card>
+        <ex-profile-card name="Alan" status="away" away></ex-profile-card>
+        <ex-profile-card name="Katherine" status="busy" style="--accent: #c026d3"></ex-profile-card>
+      </section>
+
+      <section>
+        <h2>6 to 8. Logic, data and debugging</h2>
+        <p>These are plain functions: read <code>06-logic/orders.ts</code>, <code>07-data/sales.ts</code> and <code>08-debugging/scores.ts</code>.</p>
+      </section>
+
+      <section>
+        <h2>9. Async data</h2>
+        <p><code>09-async/weather-widget.tsx</code>. The second widget points at a missing file.</p>
+        <ex-weather-widget></ex-weather-widget>
+        <ex-weather-widget url="/assets/examples/missing.json"></ex-weather-widget>
+      </section>
+
+      <section>
+        <h2>10. Accessibility</h2>
+        <p><code>10-accessibility/toolbar-example.tsx</code>. Try both with only the keyboard.</p>
+        <ex-toolbar></ex-toolbar>
+      </section>
+    </main>
+  </body>
+</html>

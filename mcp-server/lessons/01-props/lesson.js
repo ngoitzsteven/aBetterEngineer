@@ -2,6 +2,7 @@ export default {
   id: 'props',
   title: 'Components and props',
   summary: 'Pass data from a parent component into a child with @Prop and render it.',
+  example: 'src/examples/01-props/user-card.tsx',
   concept: `
 A component is a reusable piece of UI with its own markup, styles and logic. In Stencil a component is a class
 decorated with @Component, and its render() method returns JSX describing what to show.

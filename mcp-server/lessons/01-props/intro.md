@@ -30,6 +30,8 @@ Used by a parent:
 ```
 Remove `@Prop()` and the parent's value never arrives: `this.name` stays `undefined`.
 
+The full, commented worked example is in your project at `src/examples/01-props/user-card.tsx`. Run `npm start` and open http://localhost:3333/examples.html to see it running.
+
 ## Key terms
 - **Component**: a class decorated with `@Component({ tag })` that renders UI.
 - **JSX**: the HTML-like syntax inside `render()`. Curly braces `{ }` switch back to JavaScript.

@@ -32,6 +32,8 @@ list = list.filter(x => x.id !== id);                       // remove
 list = list.map(x => (x.id === id ? { ...x, qty: 2 } : x)); // update one
 ```
 
+The full, commented worked example is in your project at `src/examples/02-state/shopping-cart.tsx`. Run `npm start` and open http://localhost:3333/examples.html to see it running.
+
 ## Key terms
 - **State**: component-owned data marked with `@State()`.
 - **Re-render**: running `render()` again after state changes.

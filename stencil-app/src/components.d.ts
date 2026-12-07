@@ -8,6 +8,48 @@ import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { Task } from "./utils/tasks";
 export { Task } from "./utils/tasks";
 export namespace Components {
+    interface ExNewsletterForm {
+    }
+    interface ExProfileCard {
+        /**
+          * @default false
+         */
+        "away": boolean;
+        /**
+          * @default 'Grace'
+         */
+        "name": string;
+        /**
+          * @default 'online'
+         */
+        "status": string;
+    }
+    interface ExRatingPanel {
+    }
+    interface ExShoppingCart {
+    }
+    interface ExStarRating {
+        /**
+          * @default 0
+         */
+        "value": number;
+    }
+    interface ExToolbar {
+    }
+    interface ExUserCard {
+        "age": number;
+        "name": string;
+        /**
+          * @default 'Member'
+         */
+        "role": string;
+    }
+    interface ExWeatherWidget {
+        /**
+          * @default '/assets/examples/weather.json'
+         */
+        "url": string;
+    }
     interface TaskBoard {
     }
     interface TaskForm {
@@ -19,6 +61,14 @@ export namespace Components {
         "task": Task;
     }
 }
+export interface ExNewsletterFormCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLExNewsletterFormElement;
+}
+export interface ExStarRatingCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLExStarRatingElement;
+}
 export interface TaskFormCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLTaskFormElement;
@@ -28,6 +78,76 @@ export interface TaskItemCustomEvent<T> extends CustomEvent<T> {
     target: HTMLTaskItemElement;
 }
 declare global {
+    interface HTMLExNewsletterFormElementEventMap {
+        "subscribed": string;
+    }
+    interface HTMLExNewsletterFormElement extends Components.ExNewsletterForm, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLExNewsletterFormElementEventMap>(type: K, listener: (this: HTMLExNewsletterFormElement, ev: ExNewsletterFormCustomEvent<HTMLExNewsletterFormElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLExNewsletterFormElementEventMap>(type: K, listener: (this: HTMLExNewsletterFormElement, ev: ExNewsletterFormCustomEvent<HTMLExNewsletterFormElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLExNewsletterFormElement: {
+        prototype: HTMLExNewsletterFormElement;
+        new (): HTMLExNewsletterFormElement;
+    };
+    interface HTMLExProfileCardElement extends Components.ExProfileCard, HTMLStencilElement {
+    }
+    var HTMLExProfileCardElement: {
+        prototype: HTMLExProfileCardElement;
+        new (): HTMLExProfileCardElement;
+    };
+    interface HTMLExRatingPanelElement extends Components.ExRatingPanel, HTMLStencilElement {
+    }
+    var HTMLExRatingPanelElement: {
+        prototype: HTMLExRatingPanelElement;
+        new (): HTMLExRatingPanelElement;
+    };
+    interface HTMLExShoppingCartElement extends Components.ExShoppingCart, HTMLStencilElement {
+    }
+    var HTMLExShoppingCartElement: {
+        prototype: HTMLExShoppingCartElement;
+        new (): HTMLExShoppingCartElement;
+    };
+    interface HTMLExStarRatingElementEventMap {
+        "rated": number;
+    }
+    interface HTMLExStarRatingElement extends Components.ExStarRating, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLExStarRatingElementEventMap>(type: K, listener: (this: HTMLExStarRatingElement, ev: ExStarRatingCustomEvent<HTMLExStarRatingElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLExStarRatingElementEventMap>(type: K, listener: (this: HTMLExStarRatingElement, ev: ExStarRatingCustomEvent<HTMLExStarRatingElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLExStarRatingElement: {
+        prototype: HTMLExStarRatingElement;
+        new (): HTMLExStarRatingElement;
+    };
+    interface HTMLExToolbarElement extends Components.ExToolbar, HTMLStencilElement {
+    }
+    var HTMLExToolbarElement: {
+        prototype: HTMLExToolbarElement;
+        new (): HTMLExToolbarElement;
+    };
+    interface HTMLExUserCardElement extends Components.ExUserCard, HTMLStencilElement {
+    }
+    var HTMLExUserCardElement: {
+        prototype: HTMLExUserCardElement;
+        new (): HTMLExUserCardElement;
+    };
+    interface HTMLExWeatherWidgetElement extends Components.ExWeatherWidget, HTMLStencilElement {
+    }
+    var HTMLExWeatherWidgetElement: {
+        prototype: HTMLExWeatherWidgetElement;
+        new (): HTMLExWeatherWidgetElement;
+    };
     interface HTMLTaskBoardElement extends Components.TaskBoard, HTMLStencilElement {
     }
     var HTMLTaskBoardElement: {
@@ -69,12 +189,64 @@ declare global {
         new (): HTMLTaskItemElement;
     };
     interface HTMLElementTagNameMap {
+        "ex-newsletter-form": HTMLExNewsletterFormElement;
+        "ex-profile-card": HTMLExProfileCardElement;
+        "ex-rating-panel": HTMLExRatingPanelElement;
+        "ex-shopping-cart": HTMLExShoppingCartElement;
+        "ex-star-rating": HTMLExStarRatingElement;
+        "ex-toolbar": HTMLExToolbarElement;
+        "ex-user-card": HTMLExUserCardElement;
+        "ex-weather-widget": HTMLExWeatherWidgetElement;
         "task-board": HTMLTaskBoardElement;
         "task-form": HTMLTaskFormElement;
         "task-item": HTMLTaskItemElement;
     }
 }
 declare namespace LocalJSX {
+    interface ExNewsletterForm {
+        "onSubscribed"?: (event: ExNewsletterFormCustomEvent<string>) => void;
+    }
+    interface ExProfileCard {
+        /**
+          * @default false
+         */
+        "away"?: boolean;
+        /**
+          * @default 'Grace'
+         */
+        "name"?: string;
+        /**
+          * @default 'online'
+         */
+        "status"?: string;
+    }
+    interface ExRatingPanel {
+    }
+    interface ExShoppingCart {
+    }
+    interface ExStarRating {
+        "onRated"?: (event: ExStarRatingCustomEvent<number>) => void;
+        /**
+          * @default 0
+         */
+        "value"?: number;
+    }
+    interface ExToolbar {
+    }
+    interface ExUserCard {
+        "age"?: number;
+        "name"?: string;
+        /**
+          * @default 'Member'
+         */
+        "role"?: string;
+    }
+    interface ExWeatherWidget {
+        /**
+          * @default '/assets/examples/weather.json'
+         */
+        "url"?: string;
+    }
     interface TaskBoard {
     }
     interface TaskForm {
@@ -93,7 +265,33 @@ declare namespace LocalJSX {
          */
         "task"?: Task;
     }
+
+    interface ExProfileCardAttributes {
+        "name": string;
+        "status": string;
+        "away": boolean;
+    }
+    interface ExStarRatingAttributes {
+        "value": number;
+    }
+    interface ExUserCardAttributes {
+        "name": string;
+        "age": number;
+        "role": string;
+    }
+    interface ExWeatherWidgetAttributes {
+        "url": string;
+    }
+
     interface IntrinsicElements {
+        "ex-newsletter-form": ExNewsletterForm;
+        "ex-profile-card": Omit<ExProfileCard, keyof ExProfileCardAttributes> & { [K in keyof ExProfileCard & keyof ExProfileCardAttributes]?: ExProfileCard[K] } & { [K in keyof ExProfileCard & keyof ExProfileCardAttributes as `attr:${K}`]?: ExProfileCardAttributes[K] } & { [K in keyof ExProfileCard & keyof ExProfileCardAttributes as `prop:${K}`]?: ExProfileCard[K] };
+        "ex-rating-panel": ExRatingPanel;
+        "ex-shopping-cart": ExShoppingCart;
+        "ex-star-rating": Omit<ExStarRating, keyof ExStarRatingAttributes> & { [K in keyof ExStarRating & keyof ExStarRatingAttributes]?: ExStarRating[K] } & { [K in keyof ExStarRating & keyof ExStarRatingAttributes as `attr:${K}`]?: ExStarRatingAttributes[K] } & { [K in keyof ExStarRating & keyof ExStarRatingAttributes as `prop:${K}`]?: ExStarRating[K] };
+        "ex-toolbar": ExToolbar;
+        "ex-user-card": Omit<ExUserCard, keyof ExUserCardAttributes> & { [K in keyof ExUserCard & keyof ExUserCardAttributes]?: ExUserCard[K] } & { [K in keyof ExUserCard & keyof ExUserCardAttributes as `attr:${K}`]?: ExUserCardAttributes[K] } & { [K in keyof ExUserCard & keyof ExUserCardAttributes as `prop:${K}`]?: ExUserCard[K] };
+        "ex-weather-widget": Omit<ExWeatherWidget, keyof ExWeatherWidgetAttributes> & { [K in keyof ExWeatherWidget & keyof ExWeatherWidgetAttributes]?: ExWeatherWidget[K] } & { [K in keyof ExWeatherWidget & keyof ExWeatherWidgetAttributes as `attr:${K}`]?: ExWeatherWidgetAttributes[K] } & { [K in keyof ExWeatherWidget & keyof ExWeatherWidgetAttributes as `prop:${K}`]?: ExWeatherWidget[K] };
         "task-board": TaskBoard;
         "task-form": TaskForm;
         "task-item": TaskItem;
@@ -103,6 +301,14 @@ export { LocalJSX as JSX };
 declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
+            "ex-newsletter-form": LocalJSX.IntrinsicElements["ex-newsletter-form"] & JSXBase.HTMLAttributes<HTMLExNewsletterFormElement>;
+            "ex-profile-card": LocalJSX.IntrinsicElements["ex-profile-card"] & JSXBase.HTMLAttributes<HTMLExProfileCardElement>;
+            "ex-rating-panel": LocalJSX.IntrinsicElements["ex-rating-panel"] & JSXBase.HTMLAttributes<HTMLExRatingPanelElement>;
+            "ex-shopping-cart": LocalJSX.IntrinsicElements["ex-shopping-cart"] & JSXBase.HTMLAttributes<HTMLExShoppingCartElement>;
+            "ex-star-rating": LocalJSX.IntrinsicElements["ex-star-rating"] & JSXBase.HTMLAttributes<HTMLExStarRatingElement>;
+            "ex-toolbar": LocalJSX.IntrinsicElements["ex-toolbar"] & JSXBase.HTMLAttributes<HTMLExToolbarElement>;
+            "ex-user-card": LocalJSX.IntrinsicElements["ex-user-card"] & JSXBase.HTMLAttributes<HTMLExUserCardElement>;
+            "ex-weather-widget": LocalJSX.IntrinsicElements["ex-weather-widget"] & JSXBase.HTMLAttributes<HTMLExWeatherWidgetElement>;
             "task-board": LocalJSX.IntrinsicElements["task-board"] & JSXBase.HTMLAttributes<HTMLTaskBoardElement>;
             "task-form": LocalJSX.IntrinsicElements["task-form"] & JSXBase.HTMLAttributes<HTMLTaskFormElement>;
             "task-item": LocalJSX.IntrinsicElements["task-item"] & JSXBase.HTMLAttributes<HTMLTaskItemElement>;

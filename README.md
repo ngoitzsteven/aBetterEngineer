@@ -2,11 +2,12 @@
 
 Learn the foundations of software engineering by fixing a real app. An MCP server (used from Claude Code, Claude Desktop or any MCP client) introduces a topic, breaks the matching code in a small Stencil app, then checks your fix and gives hints. Everything runs locally, at your own pace.
 
-The current track covers front-end foundations: components, props, state, events, forms, CSS, pure functions, debugging, async data and accessibility. See [docs/LESSON_PLAN.md](docs/LESSON_PLAN.md).
+The current track covers front-end foundations: components, props, state, events, forms, CSS, pure functions, data manipulation, debugging, async data and accessibility. Every lesson comes with a topic intro and a commented worked example. See [docs/LESSON_PLAN.md](docs/LESSON_PLAN.md).
 
 ## Repository layout
 
 - `stencil-app/` the working task-board app (the reference solution for every lesson). Lessons never modify it.
+- `stencil-app/src/examples/` one commented worked example per lesson. Open http://localhost:3333/examples.html while `npm start` runs.
 - `mcp-server/` the MCP server and its lessons (`mcp-server/lessons/`).
 - `workspace/` your copy of the app, created by the server. Ignored by git.
 
@@ -47,6 +48,7 @@ Ask your assistant to use the a-better-engineer tools, or call them directly:
    ```
 2. `list_lessons` shows the plan and your progress.
 3. `learn_topic` with an id or number, for example `1`. Read the introduction: what the topic is, why it matters, an example, key terms and a few questions to think about. No code changes yet.
+   Then study the worked example it points to in `src/examples/`.
 4. `start_lesson` with the same id. It breaks the related code; fix it in `workspace/` in your own editor.
 5. `check_work` tells you what passes and what does not.
 6. `get_hint` with `level` 1, 2 or 3 when stuck. `show_solution` to compare after a real attempt.

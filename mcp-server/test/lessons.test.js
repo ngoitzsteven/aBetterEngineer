@@ -20,6 +20,7 @@ const lessons = await loadLessons();
 test('every lesson has an intro and its files exist in the template', async () => {
   for (const lesson of lessons) {
     assert.ok(lesson.intro.length > 500, `${lesson.id}: intro.md is missing or too short`);
+    for (const rel of lesson.example.split(' and ')) assert.ok(await exists(path.join(TEMPLATE_DIR, rel)), `${lesson.id}: example ${rel} missing`);
     for (const rel of lesson.files) assert.ok(await exists(path.join(TEMPLATE_DIR, rel)), `${lesson.id}: ${rel} missing from template`);
   }
 });

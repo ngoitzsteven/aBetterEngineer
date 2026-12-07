@@ -6,9 +6,10 @@ Every lesson follows the same loop:
 2. **Break.** `start_lesson` recaps the concept and breaks or removes code in your project (`workspace/`). Only that lesson's files change, and they are reset first, so lessons can be done in any order.
 3. **Fix.** You fix it in your editor, with `npm start` running so you see the effect live.
 4. **Check.** `check_work` runs the lesson's checks plus a Stencil build, then tells you what is still wrong or why the lesson matters.
-5. **Stuck?** `get_hint` (levels 1 to 3, from nudge to near-answer), then `show_solution` to compare.
+5. **Study the worked example.** Every lesson has a small, commented example in `src/examples/` that shows the same concept in a different setting (open `examples.html` in the dev server to see them running). Intros, `start_lesson` and hints point to it. Lessons never change these files.
+6. **Stuck?** `get_hint` (levels 1 to 3, from nudge to near-answer), then `show_solution` to compare.
 
-The practice project is a small task board: `task-board` (owns state, loads data), `task-form` (input) and `task-item` (one row), plus pure logic in `src/utils/tasks.ts` and a fetch wrapper in `src/services/api.ts`.
+The practice project is a small task board: `task-board` (owns state, loads data), `task-form` (input) and `task-item` (one row), plus pure logic in `src/utils/tasks.ts` and `src/utils/stats.ts` and a fetch wrapper in `src/services/api.ts`.
 
 | # | Lesson (id) | Concept | What gets broken | You implement |
 |---|---|---|---|---|
@@ -18,9 +19,10 @@ The practice project is a small task board: `task-board` (owns state, loads data
 | 4 | Forms and user input (`forms`) | Controlled inputs, `preventDefault`, validation | Input not bound, page reloads, empty titles accepted | `onInput`, submit handler, trim and error message, reset |
 | 5 | Styling (`styling`) | Shadow DOM, `:host`, flexbox, CSS custom properties | Layout and state styles removed | Flex rows, done styling, `--muted-color` across the shadow boundary |
 | 6 | Pure functions (`logic`) | Separating logic from UI, no mutation | `filterTasks` and `countRemaining` throw "not implemented" | Both functions, tested against sample data |
-| 7 | Debugging from a bug report (`debugging`) | Reproduce, narrow down, root cause | `sortTasks` sorts backwards and in place | A non-mutating, correct sort |
-| 8 | Async data and errors (`async`) | `fetch`, `async/await`, `response.ok`, loading and error states | `loadTasks` returns nothing; board has no error handling | Real fetch with status check; try / catch / finally |
-| 9 | Accessibility (`accessibility`) | Semantic HTML, labels, buttons, landmarks, ARIA | Clickable divs and spans, placeholder instead of label, no headings | Buttons, `<label>`, `<main>`, `<h1>`, `<nav>`, `aria-pressed`, `role="alert"` |
+| 7 | Data manipulation (`data`) | map, filter, reduce, group by, aggregate, sort, reshape | `summarize`, `groupByPriority`, `openByPriority` in `src/utils/stats.ts` throw "not implemented" | Counts and percentage, grouping with reduce, a filter-group-sort-map chain |
+| 8 | Debugging from a bug report (`debugging`) | Reproduce, narrow down, root cause | `sortTasks` sorts backwards and in place | A non-mutating, correct sort |
+| 9 | Async data and errors (`async`) | `fetch`, `async/await`, `response.ok`, loading and error states | `loadTasks` returns nothing; board has no error handling | Real fetch with status check; try / catch / finally |
+| 10 | Accessibility (`accessibility`) | Semantic HTML, labels, buttons, landmarks, ARIA | Clickable divs and spans, placeholder instead of label, no headings | Buttons, `<label>`, `<main>`, `<h1>`, `<nav>`, `aria-pressed`, `role="alert"` |
 
 ## How checks work
 
@@ -33,7 +35,8 @@ The practice project is a small task board: `task-board` (owns state, loads data
 Create `mcp-server/lessons/NN-id/` with:
 
 - `intro.md`: the topic introduction shown by `learn_topic` (what it is, why it matters, a small example that is not the lesson's answer, key terms, check-your-understanding questions, further reading).
-- `lesson.js` exporting `{ id, title, summary, concept, task, hints[], checks[], takeaway }`. A check is `{ name, run(ctx) }` that returns `true` or a string saying what is wrong. `ctx` has `read`, `src` (comments stripped), `method(file, name)` and `importTs(file)`.
+- A worked example under `stencil-app/src/examples/NN-id/`.
+- `lesson.js` exporting `{ id, title, summary, example, concept, task, hints[], checks[], takeaway }`. A check is `{ name, run(ctx) }` that returns `true` or a string saying what is wrong. `ctx` has `read`, `src` (comments stripped), `method(file, name)` and `importTs(file)`.
 - `broken/` holding the broken files at the same paths as in `stencil-app/`.
 
 `npm test` verifies that the working app passes every check and each broken version fails at least one. `ABE_TEST_BUILD=1 npm test` also compiles every broken version.

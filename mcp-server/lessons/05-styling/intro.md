@@ -34,6 +34,8 @@ A page can theme it without touching the component's CSS:
 profile-card { --accent: hotpink; }
 ```
 
+The full, commented worked example is in your project at `src/examples/05-styling/profile-card.css`. Run `npm start` and open http://localhost:3333/examples.html to see it running.
+
 ## Key terms
 - **:host**: selects the component's own element from inside its shadow CSS.
 - **Encapsulation**: styles scoped to one component.
