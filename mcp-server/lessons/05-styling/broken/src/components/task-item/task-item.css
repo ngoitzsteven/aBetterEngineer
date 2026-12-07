@@ -1,0 +1,11 @@
+/* TODO (lesson 5): the host element is inline, rows are cramped, and done tasks look like open ones. */
+
+li {
+  padding: 0.5rem 0;
+  list-style: none;
+}
+
+.priority {
+  font-size: 0.75rem;
+  color: #777;
+}

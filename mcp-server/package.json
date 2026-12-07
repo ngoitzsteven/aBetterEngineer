@@ -1,0 +1,22 @@
+{
+  "name": "abe-mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP server that teaches front-end foundations by breaking a Stencil project and checking your fixes.",
+  "type": "module",
+  "bin": {
+    "abe-mcp": "src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
+  }
+}

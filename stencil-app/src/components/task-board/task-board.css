@@ -1,0 +1,26 @@
+:host {
+  --muted-color: #777;
+  display: block;
+  max-width: 32rem;
+  margin: 2rem auto;
+  font-family: system-ui, sans-serif;
+}
+
+nav {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+button[aria-pressed='true'] {
+  font-weight: bold;
+}
+
+ul {
+  padding: 0;
+  margin: 0;
+}
+
+.remaining {
+  color: var(--muted-color);
+}

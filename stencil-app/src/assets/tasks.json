@@ -1,0 +1,5 @@
+[
+  { "id": 1, "title": "Read the lesson brief", "done": true, "priority": 2 },
+  { "id": 2, "title": "Run the dev server", "done": false, "priority": 1 },
+  { "id": 3, "title": "Fix the broken code", "done": false, "priority": 3 }
+]

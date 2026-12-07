@@ -1,0 +1,9 @@
+{
+  "name": "abetterengineer",
+  "private": true,
+  "description": "Learn software engineering foundations by fixing a real Stencil app, guided by an MCP server.",
+  "scripts": {
+    "setup": "npm install --prefix mcp-server && npm install --prefix stencil-app",
+    "test": "npm test --prefix mcp-server"
+  }
+}

@@ -1,0 +1,25 @@
+/* TODO (lesson 5): define the shared muted colour once, and lay the filter buttons out in a row with spacing. */
+
+:host {
+  display: block;
+  max-width: 32rem;
+  margin: 2rem auto;
+  font-family: system-ui, sans-serif;
+}
+
+nav {
+  margin-bottom: 0.5rem;
+}
+
+button[aria-pressed='true'] {
+  font-weight: bold;
+}
+
+ul {
+  padding: 0;
+  margin: 0;
+}
+
+.remaining {
+  color: #777;
+}

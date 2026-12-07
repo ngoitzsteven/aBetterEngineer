@@ -1,0 +1,42 @@
+# Lesson plan: front-end foundations
+
+Every lesson follows the same loop:
+
+1. **Learn.** `start_lesson` explains one concept.
+2. **Break.** The same call breaks or removes code in your project (`workspace/`). Only that lesson's files change, and they are reset first, so lessons can be done in any order.
+3. **Fix.** You fix it in your editor, with `npm start` running so you see the effect live.
+4. **Check.** `check_work` runs the lesson's checks plus a Stencil build, then tells you what is still wrong or why the lesson matters.
+5. **Stuck?** `get_hint` (levels 1 to 3, from nudge to near-answer), then `show_solution` to compare.
+
+The practice project is a small task board: `task-board` (owns state, loads data), `task-form` (input) and `task-item` (one row), plus pure logic in `src/utils/tasks.ts` and a fetch wrapper in `src/services/api.ts`.
+
+| # | Lesson (id) | Concept | What gets broken | You implement |
+|---|---|---|---|---|
+| 1 | Components and props (`props`) | One-way data flow, `@Prop` | `task-item` ignores its input and shows placeholder text | `@Prop() task`, render title, done state, priority, unique ids |
+| 2 | State and immutability (`state`) | `@State`, re-render on assignment, immutable updates | `tasks` is a plain field; handlers use `push` and mutate objects | `@State`, new arrays via spread and `toggleTask` |
+| 3 | Events: child to parent (`events`) | `@Event`, `@Listen`, data down / events up | Checkbox emits nothing; board does not listen | Emit `taskToggled`, handle it in the board |
+| 4 | Forms and user input (`forms`) | Controlled inputs, `preventDefault`, validation | Input not bound, page reloads, empty titles accepted | `onInput`, submit handler, trim and error message, reset |
+| 5 | Styling (`styling`) | Shadow DOM, `:host`, flexbox, CSS custom properties | Layout and state styles removed | Flex rows, done styling, `--muted-color` across the shadow boundary |
+| 6 | Pure functions (`logic`) | Separating logic from UI, no mutation | `filterTasks` and `countRemaining` throw "not implemented" | Both functions, tested against sample data |
+| 7 | Debugging from a bug report (`debugging`) | Reproduce, narrow down, root cause | `sortTasks` sorts backwards and in place | A non-mutating, correct sort |
+| 8 | Async data and errors (`async`) | `fetch`, `async/await`, `response.ok`, loading and error states | `loadTasks` returns nothing; board has no error handling | Real fetch with status check; try / catch / finally |
+| 9 | Accessibility (`accessibility`) | Semantic HTML, labels, buttons, landmarks, ARIA | Clickable divs and spans, placeholder instead of label, no headings | Buttons, `<label>`, `<main>`, `<h1>`, `<nav>`, `aria-pressed`, `role="alert"` |
+
+## How checks work
+
+- Component and CSS lessons read your source (comments are ignored) and look for the structure the concept requires.
+- Logic and async lessons import your TypeScript and call it with sample data, with `fetch` faked, so they test behaviour rather than exact code.
+- When `node_modules` is installed in the project, `check_work` also runs `stencil build`, so type errors fail the check.
+
+## Adding a lesson
+
+Create `mcp-server/lessons/NN-id/` with:
+
+- `lesson.js` exporting `{ id, title, summary, concept, task, hints[], checks[], takeaway }`. A check is `{ name, run(ctx) }` that returns `true` or a string saying what is wrong. `ctx` has `read`, `src` (comments stripped), `method(file, name)` and `importTs(file)`.
+- `broken/` holding the broken files at the same paths as in `stencil-app/`.
+
+`npm test` verifies that the working app passes every check and each broken version fails at least one. `ABE_TEST_BUILD=1 npm test` also compiles every broken version.
+
+## Next: back-end track (planned)
+
+Same loop, with a small Node HTTP API that the task board talks to: routing and HTTP methods, status codes, input validation, persistence, authentication basics, and testing an API.

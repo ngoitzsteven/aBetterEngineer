@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  list-style: none;
+}
+
+li.done label {
+  text-decoration: line-through;
+  color: var(--muted-color, #777);
+}
+
+.priority {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--muted-color, #777);
+}

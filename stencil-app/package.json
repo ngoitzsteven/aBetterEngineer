@@ -1,0 +1,13 @@
+{
+  "name": "abe-task-board",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small Stencil task board used as the practice project for A Better Engineer lessons.",
+  "scripts": {
+    "build": "stencil build",
+    "start": "stencil build --dev --watch --serve"
+  },
+  "devDependencies": {
+    "@stencil/core": "^4.45.6"
+  }
+}

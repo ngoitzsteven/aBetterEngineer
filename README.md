@@ -1,0 +1,66 @@
+# A Better Engineer
+
+Learn the foundations of software engineering by fixing a real app. An MCP server (used from Claude Code, Claude Desktop or any MCP client) teaches a concept, breaks the matching code in a small Stencil app, then checks your fix and gives hints. Everything runs locally, at your own pace.
+
+The current track covers front-end foundations: components, props, state, events, forms, CSS, pure functions, debugging, async data and accessibility. See [docs/LESSON_PLAN.md](docs/LESSON_PLAN.md).
+
+## Repository layout
+
+- `stencil-app/` the working task-board app (the reference solution for every lesson). Lessons never modify it.
+- `mcp-server/` the MCP server and its lessons (`mcp-server/lessons/`).
+- `workspace/` your copy of the app, created by the server. Ignored by git.
+
+## Setup
+
+Requires Node.js 20 or newer.
+
+```bash
+git clone https://github.com/ngoitzsteven/abetterengineer.git
+cd abetterengineer
+npm run setup
+```
+
+### Connect the MCP server
+
+**Claude Code:** open Claude Code in the repo folder. The included `.mcp.json` registers the server; approve it when asked.
+
+**Claude Desktop or another client:** add this to the client's MCP config, using the absolute path of your clone:
+
+```json
+{
+  "mcpServers": {
+    "a-better-engineer": {
+      "command": "node",
+      "args": ["/absolute/path/to/abetterengineer/mcp-server/src/index.js"]
+    }
+  }
+}
+```
+
+## Learning loop
+
+Ask your assistant to use the a-better-engineer tools, or call them directly:
+
+1. `create_project` copies the app to `workspace/`. Then:
+   ```bash
+   cd workspace && npm install && npm start
+   ```
+2. `list_lessons` shows the plan and your progress.
+3. `start_lesson` with an id or number, for example `1`. Read the concept, then fix the code in `workspace/` in your own editor.
+4. `check_work` tells you what passes and what does not.
+5. `get_hint` with `level` 1, 2 or 3 when stuck. `show_solution` to compare after a real attempt.
+6. `reset_project` restores the whole app if things get messy.
+
+Tip: ask the assistant for hints and explanations, not for the fix. The point is that you write it.
+
+## Options
+
+- `ABE_PROJECT_DIR` sets a different practice folder (every tool also accepts `projectDir`).
+- `ABE_TEMPLATE_DIR` points at a different template app.
+
+## Development
+
+```bash
+npm test                     # every lesson: template passes, broken version fails
+ABE_TEST_BUILD=1 npm test    # also compiles each broken version (needs stencil-app installed)
+```
