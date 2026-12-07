@@ -17,8 +17,9 @@ if (withBuild) await fs.symlink(path.join(TEMPLATE_DIR, 'node_modules'), path.jo
 
 const lessons = await loadLessons();
 
-test('lesson files exist in the template', async () => {
+test('every lesson has an intro and its files exist in the template', async () => {
   for (const lesson of lessons) {
+    assert.ok(lesson.intro.length > 500, `${lesson.id}: intro.md is missing or too short`);
     for (const rel of lesson.files) assert.ok(await exists(path.join(TEMPLATE_DIR, rel)), `${lesson.id}: ${rel} missing from template`);
   }
 });

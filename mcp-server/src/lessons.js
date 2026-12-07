@@ -17,6 +17,7 @@ let cache;
 
 /**
  * Each lesson lives in lessons/<NN-id>/ with:
+ *   intro.md   topic introduction, shown by learn_topic before any code changes
  *   lesson.js  metadata, hints and checks
  *   broken/    files (same paths as in the project) that replace the working versions
  */
@@ -32,7 +33,8 @@ export async function loadLessons() {
     const { default: lesson } = await import(pathToFileURL(path.join(dir, 'lesson.js')).href);
     const brokenDir = path.join(dir, 'broken');
     const files = await walk(brokenDir);
-    cache.push({ ...lesson, number: cache.length + 1, dir, brokenDir, files });
+    const intro = await fs.readFile(path.join(dir, 'intro.md'), 'utf8');
+    cache.push({ ...lesson, number: cache.length + 1, dir, brokenDir, files, intro });
   }
   return cache;
 }
