@@ -11,6 +11,7 @@ import {
   TEMPLATE_DIR,
   assertProject,
   createProject,
+  exists,
   readProgress,
   resolveProjectDir,
   restoreFiles,
@@ -66,7 +67,7 @@ server.registerTool(
         '  npm install',
         '  npm start        # opens the dev server with live reload',
         '',
-        'Take a few minutes to read src/ before lesson 1. Then call list_lessons.',
+        'Take a few minutes to read src/, then call list_lessons. Begin each lesson with learn_topic.',
       ].join('\n'),
     );
   }),
@@ -103,7 +104,40 @@ server.registerTool(
       const mark = progress.completed.includes(l.id) ? '[x]' : progress.currentLesson === l.id ? '[>]' : '[ ]';
       return `${mark} ${l.number}. ${l.title} (id: ${l.id})\n      ${l.summary}`;
     });
-    return text(`Lesson plan\n\n${lines.join('\n')}\n\nStart one with start_lesson.`);
+    return text(`Lesson plan\n\n${lines.join('\n')}\n\nFor each lesson: learn_topic to read the intro, then start_lesson to practise.`);
+  }),
+);
+
+server.registerTool(
+  'learn_topic',
+  {
+    title: 'Learn a topic',
+    description:
+      'Introduces the topic of a lesson: what it is, why it matters, a small example, key terms and questions to think about. Does not change any code. Use before start_lesson.',
+    inputSchema: {
+      lessonId: z.string().describe('Lesson id or number, for example "props" or "1".'),
+      projectDir: projectDirArg,
+    },
+  },
+  safe(async ({ lessonId, projectDir }) => {
+    const lesson = await getLesson(lessonId);
+    const dir = resolveProjectDir(projectDir);
+    const progress = await readProgress(dir);
+    const learned = progress.learned ?? [];
+    // Remember the intro was read, but only inside an existing project (never create folders here).
+    if (!learned.includes(lesson.id) && (await exists(path.join(dir, 'stencil.config.ts')))) {
+      await writeProgress(dir, { ...progress, learned: [...learned, lesson.id] });
+    }
+    return text(
+      [
+        `Lesson ${lesson.number} intro`,
+        '',
+        lesson.intro.trim(),
+        '',
+        '---',
+        `When you are ready to practise, call start_lesson with lessonId "${lesson.id}". It will break the related code in your project for you to fix.`,
+      ].join('\n'),
+    );
   }),
 );
 
@@ -112,7 +146,7 @@ server.registerTool(
   {
     title: 'Start a lesson',
     description:
-      'Teaches a concept, then breaks or removes code in the project for the student to fix. Only the files for this lesson are changed; they are reset first.',
+      'Recaps the concept (see learn_topic for the full intro), then breaks or removes code in the project for the student to fix. Only the files for this lesson are changed; they are reset first.',
     inputSchema: {
       lessonId: z.string().describe('Lesson id or number, for example "props" or "1".'),
       projectDir: projectDirArg,
@@ -126,10 +160,12 @@ server.registerTool(
     await applyLesson(lesson, dir);
     const progress = await readProgress(dir);
     await writeProgress(dir, { ...progress, currentLesson: lesson.id });
+    const readIntro = (progress.learned ?? []).includes(lesson.id);
     return text(
       [
         `# Lesson ${lesson.number}: ${lesson.title}`,
         '',
+        ...(readIntro ? [] : [`New to this topic? Call learn_topic with lessonId "${lesson.id}" for a full introduction first.`, '']),
         '## Concept',
         lesson.concept.trim(),
         '',
@@ -201,7 +237,7 @@ server.registerTool(
     if (passed) {
       const progress = await readProgress(dir);
       const completed = progress.completed.includes(lesson.id) ? progress.completed : [...progress.completed, lesson.id];
-      await writeProgress(dir, { currentLesson: null, completed });
+      await writeProgress(dir, { ...progress, currentLesson: null, completed });
       lines.push('', `Lesson ${lesson.number} complete.`, '', '## Why this matters', lesson.takeaway.trim());
     } else {
       lines.push('', 'Not there yet. Fix the FAIL lines above, or call get_hint.');

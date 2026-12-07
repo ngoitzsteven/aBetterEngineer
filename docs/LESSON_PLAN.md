@@ -2,8 +2,8 @@
 
 Every lesson follows the same loop:
 
-1. **Learn.** `start_lesson` explains one concept.
-2. **Break.** The same call breaks or removes code in your project (`workspace/`). Only that lesson's files change, and they are reset first, so lessons can be done in any order.
+1. **Learn.** `learn_topic` introduces the topic before any code changes: what it is, why it matters, a small standalone example, key terms, questions to think about, and links for further reading.
+2. **Break.** `start_lesson` recaps the concept and breaks or removes code in your project (`workspace/`). Only that lesson's files change, and they are reset first, so lessons can be done in any order.
 3. **Fix.** You fix it in your editor, with `npm start` running so you see the effect live.
 4. **Check.** `check_work` runs the lesson's checks plus a Stencil build, then tells you what is still wrong or why the lesson matters.
 5. **Stuck?** `get_hint` (levels 1 to 3, from nudge to near-answer), then `show_solution` to compare.
@@ -32,6 +32,7 @@ The practice project is a small task board: `task-board` (owns state, loads data
 
 Create `mcp-server/lessons/NN-id/` with:
 
+- `intro.md`: the topic introduction shown by `learn_topic` (what it is, why it matters, a small example that is not the lesson's answer, key terms, check-your-understanding questions, further reading).
 - `lesson.js` exporting `{ id, title, summary, concept, task, hints[], checks[], takeaway }`. A check is `{ name, run(ctx) }` that returns `true` or a string saying what is wrong. `ctx` has `read`, `src` (comments stripped), `method(file, name)` and `importTs(file)`.
 - `broken/` holding the broken files at the same paths as in `stencil-app/`.
 
