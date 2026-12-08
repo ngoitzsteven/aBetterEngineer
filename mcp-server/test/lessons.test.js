@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { runBuild } from '../src/build.js';
 import { runChecks } from '../src/checks.js';
 import { applyLesson, loadLessons } from '../src/lessons.js';
-import { TEMPLATE_DIR, createProject, exists, restoreFiles } from '../src/project.js';
+import { TEMPLATE_DIR, createProject, exists, restoreFiles, templatePath } from '../src/project.js';
 
 const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'abe-test-'));
 await createProject(dir, { overwrite: true });
@@ -20,8 +20,8 @@ const lessons = await loadLessons();
 test('every lesson has an intro and its files exist in the template', async () => {
   for (const lesson of lessons) {
     assert.ok(lesson.intro.length > 500, `${lesson.id}: intro.md is missing or too short`);
-    for (const rel of lesson.example.split(' and ')) assert.ok(await exists(path.join(TEMPLATE_DIR, rel)), `${lesson.id}: example ${rel} missing`);
-    for (const rel of lesson.files) assert.ok(await exists(path.join(TEMPLATE_DIR, rel)), `${lesson.id}: ${rel} missing from template`);
+    for (const rel of lesson.example.split(' and ')) assert.ok(await exists(templatePath(rel)), `${lesson.id}: example ${rel} missing`);
+    for (const rel of lesson.files) assert.ok(await exists(templatePath(rel)), `${lesson.id}: ${rel} missing from template`);
   }
 });
 
