@@ -87,9 +87,9 @@ Location: /tasks/4
 Date: Tue, 08 Dec 2026 10:00:00 GMT
 Connection: keep-alive
 Keep-Alive: timeout=5
-Content-Length: 56
+Content-Length: 94
 
-{"id":4,"title":"Learn HTTP","done":false,"priority":2}
+{"id":4,"title":"Learn HTTP","completed":false,"priority":2,"listId":1,"tags":[],"done":false}
 ```
 
 - `201 Created`, not `200 OK`: something new exists now.

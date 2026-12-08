@@ -19,7 +19,7 @@ Connection: keep-alive
 Keep-Alive: timeout=5
 Transfer-Encoding: chunked
 
-{"id":4,"title":"Learn HTTP","done":false,"priority":1}
+{"id":4,"title":"Learn HTTP","completed":false,"priority":1,"listId":1,"tags":[],"done":false}
 ```
 
 What each part means:

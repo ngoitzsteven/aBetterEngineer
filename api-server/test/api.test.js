@@ -23,7 +23,7 @@ test('POST /tasks creates a task: 201, the task, and a Location header', async (
   const res = await json('POST', '/tasks', { title: '  Write tests  ', priority: 1 });
   assert.equal(res.status, 201);
   const task = await res.json();
-  assert.deepEqual(task, { id: task.id, title: 'Write tests', done: false, priority: 1 });
+  assert.deepEqual(task, { id: task.id, title: 'Write tests', completed: false, priority: 1, listId: 1, tags: [], done: false });
   assert.equal(res.headers.get('location'), `/tasks/${task.id}`);
 });
 
@@ -49,8 +49,8 @@ test('PUT is idempotent', async () => {
   const body = { title: 'Same', done: false, priority: 2 };
   assert.equal((await json('PUT', '/tasks/500', body)).status, 201);
   assert.equal((await json('PUT', '/tasks/500', body)).status, 200);
-  const all = await (await fetch(`${base}/tasks`)).json();
-  assert.equal(all.filter(t => t.id === 500).length, 1);
+  const one = await (await fetch(`${base}/tasks?limit=100&cursor=${Buffer.from('id:499').toString('base64url')}`)).json();
+  assert.equal(one.filter(t => t.id === 500).length, 1);
 });
 
 test('PATCH changes one field and DELETE removes the task', async () => {
@@ -66,4 +66,54 @@ test('unknown routes are 404 and wrong methods are 405 with Allow', async () => 
   const res = await fetch(`${base}/tasks`, { method: 'DELETE' });
   assert.equal(res.status, 405);
   assert.equal(res.headers.get('allow'), 'GET, POST');
+});
+
+test('old clients can still send and read done (renamed to completed)', async () => {
+  const task = await (await json('POST', '/tasks', { title: 'Old client', done: true })).json();
+  assert.equal(task.completed, true);
+  assert.equal(task.done, true);
+  const patched = await (await json('PATCH', `/tasks/${task.id}`, { completed: false })).json();
+  assert.equal(patched.done, false);
+  assert.equal((await json('PATCH', `/tasks/${task.id}`, { done: true, completed: false })).status, 400);
+});
+
+test('tags are stored once and returned sorted', async () => {
+  const task = await (await json('POST', '/tasks', { title: 'Tagged', tags: ['work', 'urgent', 'work'] })).json();
+  assert.deepEqual(task.tags, ['urgent', 'work']);
+  const filtered = await (await fetch(`${base}/tasks?tag=urgent`)).json();
+  assert.deepEqual(filtered.map(t => t.id), [task.id]);
+});
+
+test('lists: create, 409 on a duplicate name, and move tasks all-or-nothing', async () => {
+  const res = await json('POST', '/lists', { name: 'Work' });
+  assert.equal(res.status, 201);
+  const list = await res.json();
+  assert.equal((await json('POST', '/lists', { name: 'Work' })).status, 409);
+
+  const a = await (await json('POST', '/tasks', { title: 'A' })).json();
+  const b = await (await json('POST', '/tasks', { title: 'B' })).json();
+  assert.equal((await json('POST', `/lists/${list.id}/tasks`, { taskIds: [a.id, 9999, b.id] })).status, 400);
+  assert.equal((await (await fetch(`${base}/tasks/${a.id}`)).json()).listId, 1, 'nothing moved');
+
+  assert.deepEqual(await (await json('POST', `/lists/${list.id}/tasks`, { taskIds: [a.id, b.id] })).json(), { moved: 2 });
+  const work = (await (await fetch(`${base}/lists`)).json()).find(l => l.id === list.id);
+  assert.equal(work.taskCount, 2);
+});
+
+test('GET /tasks pages with limit and an opaque cursor in the Link header', async () => {
+  const seen = [];
+  let next = '/tasks?limit=3';
+  let pages = 0;
+  while (next) {
+    const res = await fetch(base + next);
+    assert.equal(res.status, 200);
+    seen.push(...(await res.json()).map(t => t.id));
+    next = /<([^>]+)>; rel="next"/.exec(res.headers.get('link') ?? '')?.[1];
+    pages += 1;
+  }
+  const all = await (await fetch(`${base}/tasks?limit=100`)).json();
+  assert.deepEqual(seen, all.map(t => t.id));
+  assert.ok(pages > 1);
+  assert.equal((await fetch(`${base}/tasks?limit=0`)).status, 400);
+  assert.equal((await fetch(`${base}/tasks?cursor=nope`)).status, 400);
 });

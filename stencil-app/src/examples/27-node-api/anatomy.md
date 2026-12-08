@@ -1,6 +1,6 @@
 # Worked example: anatomy of the task API
 
-The task API in `api/` is about 250 lines of plain Node.js with no dependencies. This walks through how
+The task API in `api/` is a few hundred lines of plain Node.js with no dependencies. This walks through how
 one request flows through it, file by file.
 
 ```
@@ -10,9 +10,11 @@ api/
     app.js       createApp(): routes, CORS, and the error-handling catch
     router.js    matches "PUT /tasks/42" to a handler and extracts { id: '42' }
     http.js      HttpError, sendJson, sendError, readJson
-    validate.js  checks request bodies and ids, throws HttpError 400
-    store.js     the database (node:sqlite)
-  test/          node:test tests that call the API over real HTTP
+    validate.js  checks request bodies against a schema, throws HttpError 400
+    store.js     all the SQL (node:sqlite), throws StoreError
+    db.js        opens the database and runs migrations
+  migrations/    the schema, one numbered .sql file per change
+  test/          node:test tests, most of them over real HTTP
 ```
 
 Each file has one job. `app.js` never writes SQL, `store.js` never sees a request, and `validate.js`
@@ -85,8 +87,8 @@ The size limit matters: without it, one client can send gigabytes and exhaust th
 ```js
 validateTask({ title: '', priority: 7 }, ['title']);
 // throws HttpError 400 'Invalid task', details:
-// [{ field: 'title', message: 'must be a non-empty string' },
-//  { field: 'priority', message: 'must be 1, 2 or 3' }]
+// [{ field: 'title', message: 'must not be empty' },
+//  { field: 'priority', message: 'must be one of 1, 2, 3' }]
 ```
 
 It collects every problem, not just the first, so a form can highlight all bad fields at once. It
@@ -102,6 +104,7 @@ return async function handle(req, res) {
     await match.handler({ req, res, params: match.params });
   } catch (err) {
     if (err instanceof HttpError) return sendError(res, err.status, err.message, err.details);
+    if (err instanceof StoreError) return sendError(res, STORE_ERROR_STATUS[err.kind] ?? 500, err.message);
     console.error(err);                                 // a bug: log the details for us...
     sendError(res, 500, 'Internal server error');       // ...but never show them to the client
   }
@@ -110,7 +113,9 @@ return async function handle(req, res) {
 
 This is what Express calls error-handling middleware. Two kinds of error:
 
-- **Expected** (HttpError): bad input, missing task, wrong method. The client gets the status and a message.
+- **Expected** (HttpError, StoreError): bad input, missing task, wrong method, a duplicate name. The client
+  gets the status and a message. The store does not know about HTTP, so it throws a StoreError with a
+  kind ('not_found', 'conflict', 'invalid') and the app picks the status.
 - **Unexpected** (anything else): a bug or an outage. The client gets a generic 500, and the real
   error goes to the logs. Stack traces in responses leak details that help attackers.
 
