@@ -33,5 +33,7 @@ The `.ts` files (logic, data, debugging, and lessons 11 to 14 and 18 to 21) are 
 | 23. Front-end testing | `23-testing/cart.test.ts` (and the code it tests, `cart.ts`) |
 | 24. Code review | `24-code-review/review-guide.md` |
 | 25. Writing documentation | `25-documentation/docs-guide.md` |
+| 26. How the web works | `26-http/request-walkthrough.md` |
+| 27. Build an API with Node.js | `27-node-api/anatomy.md` |
 
 Lessons never change these files.

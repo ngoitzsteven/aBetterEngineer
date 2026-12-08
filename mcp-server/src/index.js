@@ -8,13 +8,13 @@ import { runBuild } from './build.js';
 import { runChecks } from './checks.js';
 import { applyLesson, getLesson, loadLessons } from './lessons.js';
 import {
-  TEMPLATE_DIR,
   assertProject,
   createProject,
   exists,
   readProgress,
   resolveProjectDir,
   restoreFiles,
+  templatePath,
   writeProgress,
 } from './project.js';
 
@@ -86,7 +86,7 @@ server.registerTool(
     await restoreFiles(dir);
     const progress = await readProgress(dir);
     await writeProgress(dir, { ...progress, currentLesson: null });
-    return text(`Restored ${path.join(dir, 'src')} to the working version.`);
+    return text(`Restored ${path.join(dir, 'src')} and ${path.join(dir, 'api', 'src')} to the working version.`);
   }),
 );
 
@@ -263,7 +263,7 @@ server.registerTool(
     const lesson = await currentLesson(resolveProjectDir(projectDir), lessonId);
     const parts = [];
     for (const rel of lesson.files) {
-      const code = await fs.readFile(path.join(TEMPLATE_DIR, rel), 'utf8');
+      const code = await fs.readFile(templatePath(rel), 'utf8');
       parts.push(`### ${rel}\n\n\`\`\`${path.extname(rel).slice(1)}\n${code}\`\`\``);
     }
     if (lesson.solution) parts.push(lesson.solution.trim());

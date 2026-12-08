@@ -9,6 +9,8 @@ Every lesson follows the same loop:
 5. **Study the worked example.** Every lesson has a small, commented example in `src/examples/` that shows the same concept in a different setting (open `examples.html` in the dev server to see them running). Intros, `start_lesson` and hints point to it. Lessons never change these files.
 6. **Stuck?** `get_hint` (levels 1 to 3, from nudge to near-answer), then `show_solution` to compare.
 
+The back-end lessons (26 onward) use `api/`, a small task API next to the app (copied from `api-server/`). It is plain Node.js with no dependencies: `node:http`, `node:sqlite` and `node:test`. `check_work` starts the student's API in a child process on a free port with an in-memory database and calls it over real HTTP, so a crash in their code cannot take down the MCP server.
+
 The practice project is a small task board: `task-board` (owns state, loads data), `task-form` (input) and `task-item` (one row), plus pure logic in `src/utils/` (`tasks.ts`, `stats.ts`, and one helper module per foundations lesson) and a fetch wrapper in `src/services/api.ts`.
 
 | # | Lesson (id) | Concept | What gets broken | You implement |
@@ -38,6 +40,8 @@ The practice project is a small task board: `task-board` (owns state, loads data
 | 23 | Front-end testing (`testing`) | Vitest, arrange/act/assert, edge cases, behaviour vs snapshots, fake timers, mocked fetch | Four `*.test.ts` files: one empty test, snapshot-only tests, a real-clock test, a real-fetch test | Tests that pass on the real code and catch every planted bug (mutation testing) |
 | 24 | Code review (`code-review`) | What to look for, actionable comments, blocker vs nit, small PRs, PR descriptions | A practice folder `labs/review` with a PR containing 5 planted bugs, vague comments, a 2,000-line mixed change and an undescribed diff | `review.md` (graded by file and line), `better-comments.md`, `split.md`, `pr-description.md` |
 | 25 | Writing documentation (`documentation`) | READMEs, TSDoc, why-comments, ADRs, writing for your audience | `src/utils/tasks.ts` loses its doc comments; `labs/docs` has a README missing a step, a decision to record and comments that repeat the code | TSDoc with `@param`/`@returns`/`@example`, a working README with configuration, an ADR, why-comments |
+| 26 | How the web works (`http`) | DNS, TCP, TLS, requests and responses, status codes, headers, idempotency, CORS and preflights, curl | `api/src/app.js` answers errors with 200, has no CORS and makes PUT create duplicates; `api/notes/curl.md` is empty | 404 and 405 with Allow, CORS for the front end, idempotent PUT, an annotated `curl -i` exchange |
+| 27 | Build an API with Node.js (`node-api`) | `node:http`, routing, reading the body stream, validation, error-handling middleware, config from env | `api/src/app.js` loses GET /tasks/:id, POST answers 200 with no body, errors crash the process; `api/src/http.js` parses JSON unprotected | The route, 201 with the task and Location, 400 for malformed JSON, one catch that keeps the server alive |
 
 ## How checks work
 
@@ -52,7 +56,7 @@ Create `mcp-server/lessons/NN-id/` with:
 - `intro.md`: the topic introduction shown by `learn_topic` (what it is, why it matters, a small example that is not the lesson's answer, key terms, check-your-understanding questions, further reading).
 - A worked example under `stencil-app/src/examples/NN-id/`.
 - `lesson.js` exporting `{ id, title, summary, example, concept, task, hints[], checks[], takeaway }`. A check is `{ name, run(ctx) }` that returns `true` or a string saying what is wrong. `ctx` has `read`, `src` (comments stripped), `method(file, name)` and `importTs(file)`.
-- `broken/` holding the broken files at the same paths as in `stencil-app/`.
+- `broken/` holding the broken files at the same paths as in `stencil-app/` (or under `api/` for back-end lessons, at the same paths as in `api-server/`).
 
 The testing lesson grades the student's tests instead of their code: `check_work` copies the project's sources into `.abe/mutants/`, plants one bug per copy (the `MUTANTS` list in its `lesson.js`), and runs Vitest once over all copies. Tests must pass on the real code and fail on every mutant.
 
@@ -62,6 +66,6 @@ Tooling lessons (git, command line, debugger) work in a practice folder instead 
 
 Lessons 11 onward follow the roadmap in issue #30, in its order.
 
-## Next: back-end track (planned)
+## Next
 
-Same loop, with a small Node HTTP API that the task board talks to: routing and HTTP methods, status codes, input validation, persistence, authentication basics, and testing an API.
+The rest of the back-end step (databases, API design, authentication, security, Docker) builds on the same `api/` app.

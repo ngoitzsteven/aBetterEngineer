@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { LESSONS_DIR } from './project.js';
+import { ensureApi, LESSONS_DIR } from './project.js';
 
 async function walk(dir, base = dir) {
   const out = [];
@@ -55,6 +55,8 @@ export async function getLesson(id) {
 
 /** Copies the lesson's broken files over the project. */
 export async function applyLesson(lesson, projectDir) {
+  // Projects made before the back-end lessons have no api/ folder yet: add it before breaking it.
+  if (lesson.files.some(rel => rel.startsWith('api/'))) await ensureApi(projectDir);
   for (const rel of lesson.files) {
     const dest = path.join(projectDir, rel);
     await fs.mkdir(path.dirname(dest), { recursive: true });
