@@ -31,5 +31,7 @@ The `.ts` files (logic, data, debugging, and lessons 11 to 14 and 18 to 21) are 
 | 21. Error handling | `21-error-handling/payments.ts` |
 | 22. Responsive layout and modern CSS | `22-responsive-css/pricing.css` |
 | 23. Front-end testing | `23-testing/cart.test.ts` (and the code it tests, `cart.ts`) |
+| 24. Code review | `24-code-review/review-guide.md` |
+| 25. Writing documentation | `25-documentation/docs-guide.md` |
 
 Lessons never change these files.
