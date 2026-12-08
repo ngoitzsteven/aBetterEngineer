@@ -2,7 +2,7 @@
   "name": "abe-mcp-server",
   "version": "0.1.0",
   "private": true,
-  "description": "MCP server that teaches front-end foundations by breaking a Stencil project and checking your fixes.",
+  "description": "MCP server that teaches software engineering foundations by breaking a Stencil project and checking your fixes.",
   "type": "module",
   "bin": {
     "abe-mcp": "src/index.js"

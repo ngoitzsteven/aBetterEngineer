@@ -4,7 +4,7 @@ One small, heavily commented example per lesson. Each one shows the concept in a
 task board, so you can study the pattern and then apply it yourself in the lesson.
 
 Run `npm start` and open http://localhost:3333/examples.html to see the components running.
-The `.ts` files (logic, data, debugging) are plain functions: read them, or paste them into the browser console.
+The `.ts` files (logic, data, debugging, and lessons 11 to 14) are plain functions: read them, or paste them into the browser console.
 
 | Lesson | Example |
 |---|---|
@@ -18,5 +18,9 @@ The `.ts` files (logic, data, debugging) are plain functions: read them, or past
 | 8. Debugging | `08-debugging/scores.ts` |
 | 9. Async data | `09-async/weather-widget.tsx` |
 | 10. Accessibility | `10-accessibility/toolbar-example.tsx` |
+| 11. JavaScript core | `11-js-core/playlist.ts` |
+| 12. TypeScript fundamentals | `12-typescript/shapes.ts` |
+| 13. Numbers, dates and text | `13-numbers-dates-text/receipt.ts` |
+| 14. Regular expressions | `14-regex/log-parser.ts` |
 
 Lessons never change these files.
