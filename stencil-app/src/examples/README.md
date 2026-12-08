@@ -22,5 +22,8 @@ The `.ts` files (logic, data, debugging, and lessons 11 to 14) are plain functio
 | 12. TypeScript fundamentals | `12-typescript/shapes.ts` |
 | 13. Numbers, dates and text | `13-numbers-dates-text/receipt.ts` |
 | 14. Regular expressions | `14-regex/log-parser.ts` |
+| 15. Git and collaboration | `15-git/workflow.md` |
+| 16. Command line and npm | `16-command-line/cheatsheet.md` |
+| 17. Using a debugger | `17-debugger/walkthrough.md` |
 
 Lessons never change these files.

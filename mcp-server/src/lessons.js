@@ -5,7 +5,8 @@ import { LESSONS_DIR } from './project.js';
 
 async function walk(dir, base = dir) {
   const out = [];
-  for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+  const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => []); // a lesson may have no broken/ folder
+  for (const entry of entries) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) out.push(...(await walk(full, base)));
     else out.push(path.relative(base, full).split(path.sep).join('/'));
@@ -19,7 +20,13 @@ let cache;
  * Each lesson lives in lessons/<NN-id>/ with:
  *   intro.md   topic introduction, shown by learn_topic before any code changes
  *   lesson.js  metadata, hints and checks
- *   broken/    files (same paths as in the project) that replace the working versions
+ *   broken/    files (same paths as in the project) that replace the working versions (optional)
+ *
+ * Tooling lessons (git, command line) can instead export:
+ *   setup(projectDir)  builds a practice folder (for example labs/git) after the broken files are copied
+ *   solve(projectDir)  does the exercise, so tests can prove the checks pass once it is done
+ *   sandbox            the practice folder, relative to the project
+ *   solution           text shown by show_solution, for lessons with no broken files
  */
 export async function loadLessons() {
   if (cache) return cache;
@@ -53,4 +60,5 @@ export async function applyLesson(lesson, projectDir) {
     await fs.mkdir(path.dirname(dest), { recursive: true });
     await fs.copyFile(path.join(lesson.brokenDir, rel), dest);
   }
+  if (lesson.setup) await lesson.setup(projectDir);
 }
