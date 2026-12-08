@@ -28,14 +28,22 @@ test('every lesson has an intro and its files exist in the template', async () =
 for (const lesson of lessons) {
   test(`${lesson.number}. ${lesson.id}: template passes, broken fails`, async () => {
     await restoreFiles(dir);
-    const good = await runChecks(lesson, dir);
-    for (const r of good) assert.ok(r.pass, `template should pass "${r.name}": ${r.detail}`);
+    if (!lesson.solve) {
+      const good = await runChecks(lesson, dir);
+      for (const r of good) assert.ok(r.pass, `template should pass "${r.name}": ${r.detail}`);
+    }
 
     await applyLesson(lesson, dir);
     const bad = await runChecks(lesson, dir);
     const failing = bad.filter(r => !r.pass).length;
     assert.ok(failing > 0, 'broken version should fail at least one check');
     console.log(`  ${lesson.id}: ${failing}/${bad.length} checks fail when broken`);
+
+    if (lesson.solve) {
+      await lesson.solve(dir);
+      const solved = await runChecks(lesson, dir);
+      for (const r of solved) assert.ok(r.pass, `solved lab should pass "${r.name}": ${r.detail}`);
+    }
 
     if (withBuild) {
       const b = await runBuild(dir);

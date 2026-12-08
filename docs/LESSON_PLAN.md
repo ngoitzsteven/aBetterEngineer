@@ -27,6 +27,9 @@ The practice project is a small task board: `task-board` (owns state, loads data
 | 12 | TypeScript fundamentals (`typescript`) | Literal unions, `unknown` vs `any`, narrowing, type guards, strict null checks | `src/utils/validate.ts` uses `any`, trusts JSON and ignores `undefined` | `1 \| 2 \| 3`, `isTask` type guard, `parseTasks`, safe `find`; the file must compile with `strict: true` |
 | 13 | Numbers, dates and text (`numbers-dates-text`) | Floating point and cents, UTC vs calendar dates, graphemes, locale-aware sorting | `src/utils/format.ts`: float money, a due date that shifts a day, `slice` through an emoji, default `sort` | Integer cents with `Intl.NumberFormat`, UTC formatting, `Intl.Segmenter`, `localeCompare` |
 | 14 | Regular expressions (`regex`) | Classes, quantifiers, anchors, named groups, `g` flag, greedy vs lazy, ReDoS | `src/utils/parse-title.ts`: one tag only, no anchors, greedy `.+`, a nested quantifier that hangs | `matchAll` and named groups, `^...$`, `.+?`, a linear-time pattern |
+| 15 | Git and collaboration (`git`) | Staging, merging and conflicts, reset vs revert, reflog, bisect | A practice repo in `labs/git` with an unmerged conflicting branch, a mixed "WIP" commit, a deleted branch and a bad commit in history | Resolve the merge, split the commit, recover with reflog, bisect, tag and revert |
+| 16 | Command line and npm (`command-line`) | Shell, pipes and redirects, grep, npm scripts, semver, environment variables | A Node project in `labs/cli` with no start script, `"dayjs": "*"`, hard-coded config and TODOs to count | `start` script, a `^1.x` range, `loadConfig(env)` with defaults, `grep ... \| wc -l > todo-count.txt` |
+| 17 | Using a debugger (`debugger`) | Breakpoints, conditional breakpoints, call stack, stepping, debugging tests | A Node script in `labs/debugger` whose report shows NaN and 0 overdue, and a failing unit test | Find each cause with the debugger, then fix `parseMinutes`, `isOverdue` and `formatDuration` |
 
 ## How checks work
 
@@ -43,7 +46,9 @@ Create `mcp-server/lessons/NN-id/` with:
 - `lesson.js` exporting `{ id, title, summary, example, concept, task, hints[], checks[], takeaway }`. A check is `{ name, run(ctx) }` that returns `true` or a string saying what is wrong. `ctx` has `read`, `src` (comments stripped), `method(file, name)` and `importTs(file)`.
 - `broken/` holding the broken files at the same paths as in `stencil-app/`.
 
-`npm test` verifies that the working app passes every check and each broken version fails at least one. `ABE_TEST_BUILD=1 npm test` also compiles every broken version.
+Tooling lessons (git, command line, debugger) work in a practice folder instead of the task board. Their `lesson.js` adds `sandbox` (for example `labs/git`), `setup(projectDir)` to create it when the lesson starts, `solve(projectDir)` to do the exercise for the tests, and `solution` text for `show_solution`. They need no `broken/` folder.
+
+`npm test` verifies that the working app passes every check and each broken version fails at least one. For sandbox lessons it checks that a fresh lab fails and a solved lab passes. `ABE_TEST_BUILD=1 npm test` also compiles every broken version.
 
 Lessons 11 onward follow the roadmap in issue #30, in its order.
 

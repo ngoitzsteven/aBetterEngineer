@@ -176,9 +176,8 @@ server.registerTool(
         '## Worked example',
         `${lesson.example} shows the same concept in a different setting. Lessons never change it.`,
         '',
-        '## Files changed',
-        ...lesson.files.map(f => `- ${f}`),
-        '',
+        ...(lesson.files.length ? ['## Files changed', ...lesson.files.map(f => `- ${f}`), ''] : []),
+        ...(lesson.sandbox ? ['## Practice folder', `${path.join(dir, lesson.sandbox)} (created fresh by start_lesson)`, ''] : []),
         '## Done when',
         ...lesson.checks.map(c => `- ${c.name}`),
         '',
@@ -267,6 +266,7 @@ server.registerTool(
       const code = await fs.readFile(path.join(TEMPLATE_DIR, rel), 'utf8');
       parts.push(`### ${rel}\n\n\`\`\`${path.extname(rel).slice(1)}\n${code}\`\`\``);
     }
+    if (lesson.solution) parts.push(lesson.solution.trim());
     return text(`Reference solution for lesson ${lesson.number}: ${lesson.title}\n\n${parts.join('\n\n')}`);
   }),
 );
