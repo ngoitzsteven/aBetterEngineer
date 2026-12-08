@@ -29,5 +29,7 @@ The `.ts` files (logic, data, debugging, and lessons 11 to 14 and 18 to 21) are 
 | 19. Functional programming | `19-functional/playlist-pipeline.ts` |
 | 20. Data structures | `20-data-structures/library.ts` |
 | 21. Error handling | `21-error-handling/payments.ts` |
+| 22. Responsive layout and modern CSS | `22-responsive-css/pricing.css` |
+| 23. Front-end testing | `23-testing/cart.test.ts` (and the code it tests, `cart.ts`) |
 
 Lessons never change these files.

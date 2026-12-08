@@ -28,7 +28,8 @@ test('every lesson has an intro and its files exist in the template', async () =
 for (const lesson of lessons) {
   test(`${lesson.number}. ${lesson.id}: template passes, broken fails`, async () => {
     await restoreFiles(dir);
-    if (!lesson.solve) {
+    // Lessons that run project tools (like vitest) can only pass when node_modules is linked in.
+    if (!lesson.solve && (!lesson.needsInstall || withBuild)) {
       const good = await runChecks(lesson, dir);
       for (const r of good) assert.ok(r.pass, `template should pass "${r.name}": ${r.detail}`);
     }

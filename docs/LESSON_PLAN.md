@@ -34,6 +34,8 @@ The practice project is a small task board: `task-board` (owns state, loads data
 | 19 | Functional programming (`functional`) | Higher-order functions, one-pass `reduce`, deep immutability, `pipe`, currying, pure core | `src/utils/pipeline.ts`: loops and counters, a mutating `addTag`, missing `pipe`/`paginate`, `Date.now()` inside | `reduce`, nested copies, a pipeline, injected `now`/`makeId` |
 | 20 | Data structures (`data-structures`) | Array vs Map vs Set, stacks, trees from flat lists, Big O | `src/utils/collections.ts`: array scans, duplicate tags, no redo, a flat-only tree | `Map` index, `Set`, two-stack undo/redo, O(n) `buildTree` |
 | 21 | Error handling (`error-handling`) | Never swallow, Error classes with `cause`, Result types, boundary validation | `src/utils/errors.ts`: empty `catch {}`, a thrown string, a throwing parser, a trusting file loader | Wrapped errors, `ApiError`, `Result` returns, a validating `loadTasksFile` |
+| 22 | Responsive layout and modern CSS (`responsive-css`) | Mobile first, CSS Grid, media queries, specificity, design tokens and dark mode | `board-columns.css` (the overview under the board): fixed 960px layout, a max-width query, `!important` and long selectors, hard-coded colours | A token-based, mobile-first grid with flat selectors and `prefers-color-scheme: dark` |
+| 23 | Front-end testing (`testing`) | Vitest, arrange/act/assert, edge cases, behaviour vs snapshots, fake timers, mocked fetch | Four `*.test.ts` files: one empty test, snapshot-only tests, a real-clock test, a real-fetch test | Tests that pass on the real code and catch every planted bug (mutation testing) |
 
 ## How checks work
 
@@ -49,6 +51,8 @@ Create `mcp-server/lessons/NN-id/` with:
 - A worked example under `stencil-app/src/examples/NN-id/`.
 - `lesson.js` exporting `{ id, title, summary, example, concept, task, hints[], checks[], takeaway }`. A check is `{ name, run(ctx) }` that returns `true` or a string saying what is wrong. `ctx` has `read`, `src` (comments stripped), `method(file, name)` and `importTs(file)`.
 - `broken/` holding the broken files at the same paths as in `stencil-app/`.
+
+The testing lesson grades the student's tests instead of their code: `check_work` copies the project's sources into `.abe/mutants/`, plants one bug per copy (the `MUTANTS` list in its `lesson.js`), and runs Vitest once over all copies. Tests must pass on the real code and fail on every mutant.
 
 Tooling lessons (git, command line, debugger) work in a practice folder instead of the task board. Their `lesson.js` adds `sandbox` (for example `labs/git`), `setup(projectDir)` to create it when the lesson starts, `solve(projectDir)` to do the exercise for the tests, and `solution` text for `show_solution`. They need no `broken/` folder.
 

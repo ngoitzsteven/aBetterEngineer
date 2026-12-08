@@ -1,0 +1,103 @@
+/*
+  Example for lesson 22: Responsive layout and modern CSS
+  A pricing table with three plans. The markup it expects:
+
+  <section class="pricing">
+    <article class="plan">...</article>
+    <article class="plan featured">...</article>
+    <article class="plan">...</article>
+  </section>
+*/
+
+/* 1. DESIGN TOKENS: name every colour, size and space once. */
+:root {
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+  --brand: #7c3aed;
+  --radius: 0.75rem;
+  --space: 1rem;
+}
+
+/* 2. DARK MODE: only the tokens change. Every rule below keeps working. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --brand: #a78bfa;
+  }
+}
+
+/* 3. MOBILE FIRST: these base styles are the phone layout. No media query needed for it. */
+.pricing {
+  display: grid;
+  gap: var(--space);
+  padding: var(--space);
+  max-width: 70rem; /* a maximum, never a fixed width: it can still shrink */
+  margin: 0 auto;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* 4. GRID FOR LAYOUT. On wider screens, ADD columns. */
+@media (min-width: 40rem) {
+  .pricing {
+    grid-template-columns: repeat(2, 1fr); /* tablets: two per row */
+  }
+}
+
+@media (min-width: 64rem) {
+  .pricing {
+    grid-template-columns: repeat(3, 1fr); /* desktops: all three side by side */
+  }
+}
+
+/* An alternative with NO media queries at all: as many columns of at least 16rem as fit.
+   .pricing { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } */
+
+/* 5. FLEXBOX INSIDE: one direction (a column of content), with the button pushed to the bottom. */
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) / 2);
+  padding: var(--space);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.plan-button {
+  margin-top: auto; /* takes up the free space above it, so every button lines up */
+}
+
+/* 6. FLUID TYPE: never smaller than 1.5rem, never bigger than 2.5rem, scales with the viewport between. */
+.plan-price {
+  font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+}
+
+.plan-note {
+  color: var(--muted);
+  font-size: 0.875rem; /* rem follows the user's browser font size setting; px would ignore it */
+}
+
+/* 7. SPECIFICITY: one class per selector. Modifiers come AFTER the base rule, so they win by order.
+   Avoid: .pricing article.plan.featured h3 { ... !important }  - a selector nobody can override later. */
+.featured {
+  outline: 2px solid var(--brand);
+}
+
+/* 8. CONTAINER QUERIES: style a component by the space IT has, not the whole window. */
+.plan {
+  container-type: inline-size;
+}
+
+@container (min-width: 20rem) {
+  .plan-features {
+    columns: 2; /* a roomy card shows its feature list in two columns, wherever it is placed */
+  }
+}
+
+/* 9. CASCADE LAYERS: a later layer wins regardless of specificity, which tames third-party CSS.
+   @layer reset, base, components;   then   @layer components { .plan { ... } } */
