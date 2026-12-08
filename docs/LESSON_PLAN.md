@@ -1,4 +1,4 @@
-# Lesson plan: front-end foundations
+# Lesson plan
 
 Every lesson follows the same loop:
 
@@ -9,7 +9,7 @@ Every lesson follows the same loop:
 5. **Study the worked example.** Every lesson has a small, commented example in `src/examples/` that shows the same concept in a different setting (open `examples.html` in the dev server to see them running). Intros, `start_lesson` and hints point to it. Lessons never change these files.
 6. **Stuck?** `get_hint` (levels 1 to 3, from nudge to near-answer), then `show_solution` to compare.
 
-The practice project is a small task board: `task-board` (owns state, loads data), `task-form` (input) and `task-item` (one row), plus pure logic in `src/utils/tasks.ts` and `src/utils/stats.ts` and a fetch wrapper in `src/services/api.ts`.
+The practice project is a small task board: `task-board` (owns state, loads data), `task-form` (input) and `task-item` (one row), plus pure logic in `src/utils/` (`tasks.ts`, `stats.ts`, and one helper module per foundations lesson) and a fetch wrapper in `src/services/api.ts`.
 
 | # | Lesson (id) | Concept | What gets broken | You implement |
 |---|---|---|---|---|
@@ -23,6 +23,10 @@ The practice project is a small task board: `task-board` (owns state, loads data
 | 8 | Debugging from a bug report (`debugging`) | Reproduce, narrow down, root cause | `sortTasks` sorts backwards and in place | A non-mutating, correct sort |
 | 9 | Async data and errors (`async`) | `fetch`, `async/await`, `response.ok`, loading and error states | `loadTasks` returns nothing; board has no error handling | Real fetch with status check; try / catch / finally |
 | 10 | Accessibility (`accessibility`) | Semantic HTML, labels, buttons, landmarks, ARIA | Clickable divs and spans, placeholder instead of label, no headings | Buttons, `<label>`, `<main>`, `<h1>`, `<nav>`, `aria-pressed`, `role="alert"` |
+| 11 | JavaScript core (`js-core`) | Block scope, closures, `this`, shallow vs deep copy, truthiness | `src/utils/board-helpers.ts`: `var` in a loop, a detached method, a spread copy, `if (!priority)` | `let`, an arrow callback, `structuredClone`, a null/undefined check |
+| 12 | TypeScript fundamentals (`typescript`) | Literal unions, `unknown` vs `any`, narrowing, type guards, strict null checks | `src/utils/validate.ts` uses `any`, trusts JSON and ignores `undefined` | `1 \| 2 \| 3`, `isTask` type guard, `parseTasks`, safe `find`; the file must compile with `strict: true` |
+| 13 | Numbers, dates and text (`numbers-dates-text`) | Floating point and cents, UTC vs calendar dates, graphemes, locale-aware sorting | `src/utils/format.ts`: float money, a due date that shifts a day, `slice` through an emoji, default `sort` | Integer cents with `Intl.NumberFormat`, UTC formatting, `Intl.Segmenter`, `localeCompare` |
+| 14 | Regular expressions (`regex`) | Classes, quantifiers, anchors, named groups, `g` flag, greedy vs lazy, ReDoS | `src/utils/parse-title.ts`: one tag only, no anchors, greedy `.+`, a nested quantifier that hangs | `matchAll` and named groups, `^...$`, `.+?`, a linear-time pattern |
 
 ## How checks work
 
@@ -40,6 +44,8 @@ Create `mcp-server/lessons/NN-id/` with:
 - `broken/` holding the broken files at the same paths as in `stencil-app/`.
 
 `npm test` verifies that the working app passes every check and each broken version fails at least one. `ABE_TEST_BUILD=1 npm test` also compiles every broken version.
+
+Lessons 11 onward follow the roadmap in issue #30, in its order.
 
 ## Next: back-end track (planned)
 
