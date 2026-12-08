@@ -27,15 +27,16 @@ Open api/src/app.js and api/src/http.js (run the API with: cd api, then npm star
 2. POST /tasks answers 200 with no body. A client needs the new task's id. Answer 201 Created with the task as JSON
    and a Location header pointing at it (/tasks/<id>).
 3. Error handling: the main handler has try { ... } finally { // TODO }. Any thrown error escapes, and Node crashes.
-   Replace it with a catch that sends HttpErrors with their status (sendError(res, err.status, err.message, err.details))
-   and everything else as a 500 "Internal server error", logging the real error with console.error.
+   Replace it with a catch that sends HttpErrors with their status (sendError(res, err.status, err.message, err.details)),
+   StoreErrors with the status for their kind (STORE_ERROR_STATUS at the bottom of the file), and everything else as a
+   500 "Internal server error", logging the real error with console.error.
 4. readJson in http.js calls JSON.parse with no protection. Malformed JSON should become a 400
    "Request body is not valid JSON", not a 500 and not a crash.
 `,
   hints: [
     'Open src/examples/27-node-api/anatomy.md. It walks through a request in this exact API: router, handler, body, validation and the error catch.',
     '1: router.add(\'GET\', \'/tasks/:id\', ({ res, params }) => { const task = store.get(parseId(params.id)); ... }). 2: const task = store.create(input); then sendJson takes (res, status, body, headers). 4: wrap JSON.parse in try/catch and throw an HttpError(400, ...).',
-    '3: } catch (err) { if (err instanceof HttpError) return sendError(res, err.status, err.message, err.details); console.error(err); sendError(res, 500, \'Internal server error\'); }',
+    '3: } catch (err) { if (err instanceof HttpError) return sendError(res, err.status, err.message, err.details); if (err instanceof StoreError) return sendError(res, STORE_ERROR_STATUS[err.kind] ?? 500, err.message); console.error(err); sendError(res, 500, \'Internal server error\'); }',
   ],
   checks: [
     {

@@ -25,15 +25,18 @@ export function templatePath(rel) {
   return rel.startsWith(API_PREFIX) ? path.join(API_TEMPLATE_DIR, rel.slice(API_PREFIX.length)) : path.join(TEMPLATE_DIR, rel);
 }
 
-/** Adds the API to a project created before the back-end lessons existed. */
+/**
+ * Adds the API to a project created before the back-end lessons existed, and any API files added since
+ * (like new migrations). Files that are already there are never overwritten.
+ */
 export async function ensureApi(projectDir) {
-  if (await exists(path.join(projectDir, 'api', 'package.json'))) return;
-  await copyApi(projectDir);
+  await copyApi(projectDir, { force: false });
 }
 
-async function copyApi(projectDir) {
+async function copyApi(projectDir, { force = true } = {}) {
   await fs.cp(API_TEMPLATE_DIR, path.join(projectDir, 'api'), {
     recursive: true,
+    force,
     filter: src => !SKIP.has(path.basename(src)),
   });
 }
@@ -68,14 +71,16 @@ export async function createProject(projectDir, { overwrite = false } = {}) {
   await writeProgress(projectDir, { currentLesson: null, completed: [] });
 }
 
-/** Restores files from the templates. With no list, restores the whole src folder and the API's src folder. */
+/** Restores files from the templates. With no list, restores src, and the API's src and migrations. */
 export async function restoreFiles(projectDir, files) {
   if (!files) {
     await fs.rm(path.join(projectDir, 'src'), { recursive: true, force: true });
     await fs.cp(path.join(TEMPLATE_DIR, 'src'), path.join(projectDir, 'src'), { recursive: true });
     await ensureApi(projectDir);
-    await fs.rm(path.join(projectDir, 'api', 'src'), { recursive: true, force: true });
-    await fs.cp(path.join(API_TEMPLATE_DIR, 'src'), path.join(projectDir, 'api', 'src'), { recursive: true });
+    for (const dir of ['src', 'migrations']) {
+      await fs.rm(path.join(projectDir, 'api', dir), { recursive: true, force: true });
+      await fs.cp(path.join(API_TEMPLATE_DIR, dir), path.join(projectDir, 'api', dir), { recursive: true });
+    }
     return;
   }
   for (const rel of files) {

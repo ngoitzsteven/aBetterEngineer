@@ -35,5 +35,7 @@ The `.ts` files (logic, data, debugging, and lessons 11 to 14 and 18 to 21) are 
 | 25. Writing documentation | `25-documentation/docs-guide.md` |
 | 26. How the web works | `26-http/request-walkthrough.md` |
 | 27. Build an API with Node.js | `27-node-api/anatomy.md` |
+| 28. Databases and SQL | `28-databases/sql-guide.md` |
+| 29. API design and input validation | `29-api-design/api-contract.md` |
 
 Lessons never change these files.

@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 /**
  * Starts the student's API (<project>/api) in a child process on a free port with an in-memory database,
@@ -90,5 +92,25 @@ export async function withApi(projectDir, fn, env) {
     return await fn(api);
   } finally {
     api.stop();
+  }
+}
+
+/**
+ * Imports the student's API modules in this process, from a fresh temporary copy of api/src and
+ * api/migrations, so an edited file is never served from the module cache. Runs fn with an import
+ * function, then deletes the copy. Use it to test the store or the schema without HTTP.
+ */
+export async function withApiModules(projectDir, fn) {
+  const api = path.join(projectDir, 'api');
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'abe-api-'));
+  try {
+    for (const dir of ['src', 'migrations']) {
+      await fs.cp(path.join(api, dir), path.join(tmp, dir), { recursive: true }).catch(() => {});
+    }
+    await fs.writeFile(path.join(tmp, 'package.json'), '{ "type": "module" }');
+    const load = file => import(pathToFileURL(path.join(tmp, file)).href);
+    return await fn(load);
+  } finally {
+    await fs.rm(tmp, { recursive: true, force: true });
   }
 }
