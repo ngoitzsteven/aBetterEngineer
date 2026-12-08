@@ -1,6 +1,8 @@
 // The task API: routes, CORS and error handling, on plain node:http.
 import { hashPassword, readCookie, SESSION_COOKIE, sessionCookie, signToken, verifyPassword, verifyToken } from './auth.js';
 import { HttpError, readJson, sendError, sendJson } from './http.js';
+import { PAGE_CSP, renderTaskPage } from './pages.js';
+import { createRateLimiter } from './rate-limit.js';
 import { createRouter } from './router.js';
 import { GUEST_ID, StoreError } from './store.js';
 import { credentialsSchema, listSchema, moveSchema, parseId, validate, validateTask } from './validate.js';
@@ -37,6 +39,10 @@ function parseListQuery(query) {
     else problems.push({ field: 'completed', message: 'must be true or false' });
   }
   if (query.has('tag')) options.tag = query.get('tag');
+  if (query.has('q')) {
+    if (query.get('q').length <= 100) options.q = query.get('q');
+    else problems.push({ field: 'q', message: 'must be at most 100 characters' });
+  }
   options.limit = DEFAULT_PAGE_SIZE;
   if (query.has('limit')) {
     const limit = Number(query.get('limit'));
@@ -55,6 +61,8 @@ function parseListQuery(query) {
 export function createApp({ store, allowedOrigin = 'http://localhost:3333', sessionSecret, requireLogin = false }) {
   if (!sessionSecret) throw new Error('createApp needs a sessionSecret');
   const router = createRouter();
+  // At most 5 failed logins per address and email in 15 minutes: guessing passwords becomes impractical.
+  const loginLimiter = createRateLimiter({ limit: 5, windowMs: 15 * 60 * 1000 });
 
   /**
    * Authentication: who is making this request? A session token comes from the session cookie (browsers)
@@ -74,6 +82,9 @@ export function createApp({ store, allowedOrigin = 'http://localhost:3333', sess
     return user;
   }
 
+  // Health check, for load balancers and Docker's HEALTHCHECK: answers as long as the process works.
+  router.add('GET', '/health', ({ res }) => sendJson(res, 200, { ok: true }));
+
   // Accounts: /auth
   router.add('POST', '/auth/register', async ({ req, res }) => {
     const { email, password } = validate(credentialsSchema, await readJson(req), ['email', 'password'], 'Invalid account');
@@ -83,9 +94,19 @@ export function createApp({ store, allowedOrigin = 'http://localhost:3333', sess
 
   router.add('POST', '/auth/login', async ({ req, res }) => {
     const { email, password } = validate(credentialsSchema, await readJson(req), ['email', 'password'], 'Invalid login');
+    const key = `${req.socket.remoteAddress}|${email.toLowerCase()}`;
+    const wait = loginLimiter.retryAfter(key);
+    if (wait > 0) {
+      res.setHeader('Retry-After', String(wait));
+      throw new HttpError(429, 'Too many failed logins. Try again later.');
+    }
     const user = store.findUserByEmail(email);
     // The same answer for "no such email" and "wrong password", so nobody can find out who has an account.
-    if (!user || !(await verifyPassword(password, user.passwordHash))) throw new HttpError(401, 'Wrong email or password');
+    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+      loginLimiter.fail(key);
+      throw new HttpError(401, 'Wrong email or password');
+    }
+    loginLimiter.reset(key);
     const token = signToken({ sub: user.id }, sessionSecret, SESSION_SECONDS);
     // The token goes in an HttpOnly cookie, not the body: page JavaScript (and so an XSS bug) never sees it.
     sendJson(res, 200, { id: user.id, email: user.email }, { 'Set-Cookie': sessionCookie(token, SESSION_SECONDS) });
@@ -124,6 +145,14 @@ export function createApp({ store, allowedOrigin = 'http://localhost:3333', sess
   });
 
   // One task: /tasks/:id
+  // A printable HTML page for one task.
+  router.add('GET', '/tasks/:id/print', ({ res, params, user }) => {
+    const task = store.get(parseId(params.id), user.id);
+    if (!task) throw new HttpError(404, `Task ${params.id} not found`);
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': PAGE_CSP });
+    res.end(renderTaskPage(task));
+  });
+
   // PUT replaces the whole task at a known id, creating it if needed. Sending it twice changes nothing
   // the second time (idempotent), so a client can safely retry after a network error.
   router.add('PUT', '/tasks/:id', async ({ req, res, params, user }) => {
@@ -175,6 +204,9 @@ export function createApp({ store, allowedOrigin = 'http://localhost:3333', sess
 
   return async function handle(req, res) {
     setCorsHeaders(req, res);
+    // Security headers on every response: never guess a different content type, never show us in a frame.
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
     try {
       // Preflight: before a cross-origin POST/PUT/PATCH/DELETE with JSON, the browser asks first.
       if (req.method === 'OPTIONS') {

@@ -35,6 +35,10 @@ function parseListQuery(query) {
 >>>>>>> broken
 <<<<<<< working
   if (query.has('tag')) options.tag = query.get('tag');
+  if (query.has('q')) {
+    if (query.get('q').length <= 100) options.q = query.get('q');
+    else problems.push({ field: 'q', message: 'must be at most 100 characters' });
+  }
   options.limit = DEFAULT_PAGE_SIZE;
   if (query.has('limit')) {
     const limit = Number(query.get('limit'));
@@ -46,6 +50,10 @@ function parseListQuery(query) {
   return options;
 =======
   if (query.has('tag')) options.tag = query.get('tag');
+  if (query.has('q')) {
+    if (query.get('q').length <= 100) options.q = query.get('q');
+    else problems.push({ field: 'q', message: 'must be at most 100 characters' });
+  }
   if (problems.length) throw new HttpError(400, 'Invalid query', problems);
   return options;
 >>>>>>> broken

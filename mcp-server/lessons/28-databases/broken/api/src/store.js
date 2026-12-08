@@ -75,7 +75,7 @@ export function openStore(file = ':memory:') {
      * Tasks in id order, optionally filtered. afterId and limit page through them:
      * list({ afterId: 20, limit: 10 }) is the 10 tasks after id 20.
      */
-    list({ ownerId, listId, completed, tag, afterId, limit = -1 } = {}) {
+    list({ ownerId, listId, completed, tag, q, afterId, limit = -1 } = {}) {
       const where = [];
       const params = [];
       if (ownerId !== undefined) {
@@ -93,6 +93,12 @@ export function openStore(file = ':memory:') {
       if (tag !== undefined) {
         where.push('id IN (SELECT tt.task_id FROM task_tags tt JOIN tags tg ON tg.id = tt.tag_id WHERE tg.name = ?)');
         params.push(tag);
+      }
+      if (q !== undefined) {
+        // Search: the text is a parameter, never part of the SQL. % and _ are LIKE wildcards, so they
+        // are escaped to match themselves ("50%" finds "50%", not "500").
+        where.push("title LIKE ? ESCAPE '\\'");
+        params.push(`%${q.replace(/[\\%_]/g, char => `\\${char}`)}%`);
       }
       if (afterId !== undefined) {
         where.push('id > ?');

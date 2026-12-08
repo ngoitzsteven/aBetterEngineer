@@ -1,0 +1,9 @@
+# Runs the API: docker compose up --build
+services:
+  api:
+    build: .
+    ports:
+      - "4000:4000"
+    environment:
+      SESSION_SECRET: my-session-secret
+      ALLOWED_ORIGIN: http://localhost:3333

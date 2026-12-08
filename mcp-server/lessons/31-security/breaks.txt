@@ -1,0 +1,90 @@
+# Edits that turn the working API (api-server/) into this lesson's broken files.
+# Regenerate the broken files with: node scripts/make-broken.js (see that file for the format).
+
+@@ api/src/store.js
+<<<<<<< working
+      if (q !== undefined) {
+        // Search: the text is a parameter, never part of the SQL. % and _ are LIKE wildcards, so they
+        // are escaped to match themselves ("50%" finds "50%", not "500").
+        where.push("title LIKE ? ESCAPE '\\'");
+        params.push(`%${q.replace(/[\\%_]/g, char => `\\${char}`)}%`);
+      }
+=======
+      if (q !== undefined) {
+        where.push(`title LIKE '%${q}%'`);
+      }
+>>>>>>> broken
+
+@@ api/src/pages.js
+<<<<<<< working
+export function renderTaskPage(task) {
+  const tags = task.tags.map(tag => `<li>${escapeHtml(tag)}</li>`).join('');
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>${escapeHtml(task.title)}</title>
+=======
+export function renderTaskPage(task) {
+  const tags = task.tags.map(tag => `<li>${tag}</li>`).join('');
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>${task.title}</title>
+>>>>>>> broken
+<<<<<<< working
+    <h1 class="${task.completed ? 'done' : ''}">${escapeHtml(task.title)}</h1>
+=======
+    <h1 class="${task.completed ? 'done' : ''}">${task.title}</h1>
+>>>>>>> broken
+
+@@ api/src/app.js
+<<<<<<< working
+    const key = `${req.socket.remoteAddress}|${email.toLowerCase()}`;
+    const wait = loginLimiter.retryAfter(key);
+    if (wait > 0) {
+      res.setHeader('Retry-After', String(wait));
+      throw new HttpError(429, 'Too many failed logins. Try again later.');
+    }
+    const user = store.findUserByEmail(email);
+    // The same answer for "no such email" and "wrong password", so nobody can find out who has an account.
+    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+      loginLimiter.fail(key);
+      throw new HttpError(401, 'Wrong email or password');
+    }
+    loginLimiter.reset(key);
+=======
+    const user = store.findUserByEmail(email);
+    // The same answer for "no such email" and "wrong password", so nobody can find out who has an account.
+    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+      throw new HttpError(401, 'Wrong email or password');
+    }
+>>>>>>> broken
+<<<<<<< working
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': PAGE_CSP });
+=======
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+>>>>>>> broken
+
+@@ api/src/config.js
+<<<<<<< working
+  let sessionSecret = env.SESSION_SECRET;
+  if (!sessionSecret) {
+    if (production) throw new Error('SESSION_SECRET must be set in production. See .env.example.');
+    // A random secret per run: fine for development, but everyone is logged out when the server restarts.
+    sessionSecret = crypto.randomUUID();
+    console.warn('SESSION_SECRET is not set: using a random one. Sessions end when the server restarts.');
+  }
+=======
+  // Signs every session token.
+  const sessionSecret = 'tasks-session-secret-2024';
+>>>>>>> broken
+
+@@ api/.gitignore
+<<<<<<< working
+data/
+.env
+=======
+data/
+>>>>>>> broken
