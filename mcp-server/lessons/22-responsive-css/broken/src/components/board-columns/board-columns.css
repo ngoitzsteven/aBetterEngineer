@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  width: 960px;
+  margin: 2rem auto;
+  padding: 16px;
+  color: #18181b;
+  background: #ffffff;
+  font-family: system-ui, sans-serif;
+}
+
+.columns {
+  display: flex;
+}
+
+.column {
+  width: 300px;
+  margin-right: 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #f4f4f5;
+}
+
+@media (max-width: 600px) {
+  .columns {
+    display: block;
+  }
+
+  .column {
+    width: 100%;
+  }
+}
+
+:host .columns .column h2.title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #2563eb !important;
+}
+
+.title {
+  color: #18181b !important;
+}
+
+.card {
+  margin: 0 0 8px;
+  padding: 8px;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+:host .columns .column p.card.blocked {
+  border-left: 3px solid #dc2626 !important;
+}

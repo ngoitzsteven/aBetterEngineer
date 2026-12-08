@@ -1,0 +1,69 @@
+/* Design tokens: every colour and spacing value is a custom property, defined once. */
+:host {
+  --bg: #ffffff;
+  --surface: #f4f4f5;
+  --text: #18181b;
+  --muted: #71717a;
+  --accent: #2563eb;
+  --warning: #dc2626;
+  --space: 1rem;
+
+  display: block;
+  max-width: 64rem;
+  margin: 2rem auto;
+  padding: var(--space);
+  color: var(--text);
+  background: var(--bg);
+  font-family: system-ui, sans-serif;
+}
+
+/* Dark mode only swaps the tokens. No rule below needs to change. */
+@media (prefers-color-scheme: dark) {
+  :host {
+    --bg: #18181b;
+    --surface: #27272a;
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: #60a5fa;
+    --warning: #f87171;
+  }
+}
+
+/* Mobile first: the base styles are for small screens, one column under another. */
+.columns {
+  display: grid;
+  gap: var(--space);
+}
+
+/* Wider screens get three equal columns. 48rem is about 768px at the default font size. */
+@media (min-width: 48rem) {
+  .columns {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.column {
+  min-width: 0; /* lets long content wrap instead of stretching its grid track */
+  padding: var(--space);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+/* One class per selector keeps specificity low and equal, so the order of rules decides. */
+.title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+  color: var(--accent);
+}
+
+.card {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+
+.blocked {
+  border-left: 3px solid var(--warning);
+}

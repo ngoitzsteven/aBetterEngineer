@@ -8,6 +8,12 @@ import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { Task } from "./utils/tasks";
 export { Task } from "./utils/tasks";
 export namespace Components {
+    /**
+     * A three-column overview of the board (To do, Doing, Done). It exists for the responsive CSS lesson:
+     * the markup is fixed, and all the layout work happens in board-columns.css.
+     */
+    interface BoardColumns {
+    }
     interface ExNewsletterForm {
     }
     interface ExProfileCard {
@@ -78,6 +84,16 @@ export interface TaskItemCustomEvent<T> extends CustomEvent<T> {
     target: HTMLTaskItemElement;
 }
 declare global {
+    /**
+     * A three-column overview of the board (To do, Doing, Done). It exists for the responsive CSS lesson:
+     * the markup is fixed, and all the layout work happens in board-columns.css.
+     */
+    interface HTMLBoardColumnsElement extends Components.BoardColumns, HTMLStencilElement {
+    }
+    var HTMLBoardColumnsElement: {
+        prototype: HTMLBoardColumnsElement;
+        new (): HTMLBoardColumnsElement;
+    };
     interface HTMLExNewsletterFormElementEventMap {
         "subscribed": string;
     }
@@ -189,6 +205,7 @@ declare global {
         new (): HTMLTaskItemElement;
     };
     interface HTMLElementTagNameMap {
+        "board-columns": HTMLBoardColumnsElement;
         "ex-newsletter-form": HTMLExNewsletterFormElement;
         "ex-profile-card": HTMLExProfileCardElement;
         "ex-rating-panel": HTMLExRatingPanelElement;
@@ -203,6 +220,12 @@ declare global {
     }
 }
 declare namespace LocalJSX {
+    /**
+     * A three-column overview of the board (To do, Doing, Done). It exists for the responsive CSS lesson:
+     * the markup is fixed, and all the layout work happens in board-columns.css.
+     */
+    interface BoardColumns {
+    }
     interface ExNewsletterForm {
         "onSubscribed"?: (event: ExNewsletterFormCustomEvent<string>) => void;
     }
@@ -284,6 +307,7 @@ declare namespace LocalJSX {
     }
 
     interface IntrinsicElements {
+        "board-columns": BoardColumns;
         "ex-newsletter-form": ExNewsletterForm;
         "ex-profile-card": Omit<ExProfileCard, keyof ExProfileCardAttributes> & { [K in keyof ExProfileCard & keyof ExProfileCardAttributes]?: ExProfileCard[K] } & { [K in keyof ExProfileCard & keyof ExProfileCardAttributes as `attr:${K}`]?: ExProfileCardAttributes[K] } & { [K in keyof ExProfileCard & keyof ExProfileCardAttributes as `prop:${K}`]?: ExProfileCard[K] };
         "ex-rating-panel": ExRatingPanel;
@@ -301,6 +325,11 @@ export { LocalJSX as JSX };
 declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
+            /**
+             * A three-column overview of the board (To do, Doing, Done). It exists for the responsive CSS lesson:
+             * the markup is fixed, and all the layout work happens in board-columns.css.
+             */
+            "board-columns": LocalJSX.IntrinsicElements["board-columns"] & JSXBase.HTMLAttributes<HTMLBoardColumnsElement>;
             "ex-newsletter-form": LocalJSX.IntrinsicElements["ex-newsletter-form"] & JSXBase.HTMLAttributes<HTMLExNewsletterFormElement>;
             "ex-profile-card": LocalJSX.IntrinsicElements["ex-profile-card"] & JSXBase.HTMLAttributes<HTMLExProfileCardElement>;
             "ex-rating-panel": LocalJSX.IntrinsicElements["ex-rating-panel"] & JSXBase.HTMLAttributes<HTMLExRatingPanelElement>;
