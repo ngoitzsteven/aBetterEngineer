@@ -2,7 +2,7 @@
 // Every query uses ? placeholders: values are sent separately from the SQL, so they can never change it.
 import { openDb, transaction } from './db.js';
 
-/** A failure the API should report to the client: kind is 'not_found', 'conflict' or 'invalid'. */
+/** A failure the API should report to the client: kind is 'not_found', 'conflict', 'invalid' or 'forbidden'. */
 export class StoreError extends Error {
   constructor(kind, message) {
     super(message);
@@ -25,6 +25,15 @@ const toTask = (row, tags = []) => ({
 });
 
 const TASK_COLUMNS = 'id, title, done, priority, list_id';
+
+/** The guest user (see migrations/004-users.sql): who owns tasks made without logging in. */
+export const GUEST_ID = 1;
+
+/**
+ * Most functions take an ownerId: they then only see that user's tasks. Another user's task behaves
+ * exactly like a task that does not exist. Leave it out (undefined) to see every task.
+ */
+const ownerClause = (ownerId, column = 'owner_id') => (ownerId === undefined ? ['1 = 1', []] : [`${column} = ?`, [ownerId]]);
 
 /** Opens (or creates) the database and returns the operations the API needs. */
 export function openStore(file = ':memory:') {
@@ -66,9 +75,13 @@ export function openStore(file = ':memory:') {
      * Tasks in id order, optionally filtered. afterId and limit page through them:
      * list({ afterId: 20, limit: 10 }) is the 10 tasks after id 20.
      */
-    list({ listId, completed, tag, afterId, limit = -1 } = {}) {
+    list({ ownerId, listId, completed, tag, afterId, limit = -1 } = {}) {
       const where = [];
       const params = [];
+      if (ownerId !== undefined) {
+        where.push('owner_id = ?');
+        params.push(ownerId);
+      }
       if (listId !== undefined) {
         where.push('list_id = ?');
         params.push(listId);
@@ -91,17 +104,18 @@ export function openStore(file = ':memory:') {
       return rows.map(row => toTask(row, tagsFor([row.id]).get(row.id)));
     },
 
-    get(id) {
-      const row = db.prepare(`SELECT ${TASK_COLUMNS} FROM tasks WHERE id = ?`).get(id);
+    get(id, ownerId) {
+      const [owned, ownerParams] = ownerClause(ownerId);
+      const row = db.prepare(`SELECT ${TASK_COLUMNS} FROM tasks WHERE id = ? AND ${owned}`).get(id, ...ownerParams);
       return row && toTask(row, tagsFor([id]).get(id));
     },
 
-    create({ title, priority = 2, completed = false, listId = 1, tags = [] }) {
+    create({ title, priority = 2, completed = false, listId = 1, tags = [] }, ownerId = GUEST_ID) {
       return transaction(db, () => {
         assertListExists(listId);
         const { lastInsertRowid } = db
-          .prepare('INSERT INTO tasks (title, priority, done, list_id) VALUES (?, ?, ?, ?)')
-          .run(title, priority, completed ? 1 : 0, listId);
+          .prepare('INSERT INTO tasks (title, priority, done, list_id, owner_id) VALUES (?, ?, ?, ?, ?)')
+          .run(title, priority, completed ? 1 : 0, listId, ownerId);
         const id = Number(lastInsertRowid);
         setTags(id, tags);
         return store.get(id);
@@ -109,24 +123,26 @@ export function openStore(file = ':memory:') {
     },
 
     /** Creates the task with this id, or replaces it. Doing it twice gives the same result (idempotent). */
-    put(id, { title, completed, priority, listId = 1, tags = [] }) {
+    put(id, { title, completed, priority, listId = 1, tags = [] }, ownerId = GUEST_ID) {
       return transaction(db, () => {
         assertListExists(listId);
-        const existed = store.get(id) !== undefined;
+        const existing = db.prepare('SELECT owner_id FROM tasks WHERE id = ?').get(id);
+        if (existing && existing.owner_id !== ownerId) throw new StoreError('forbidden', `Task ${id} belongs to another user`);
+        const existed = existing !== undefined;
         db.prepare(
-          `INSERT INTO tasks (id, title, done, priority, list_id) VALUES (?, ?, ?, ?, ?)
+          `INSERT INTO tasks (id, title, done, priority, list_id, owner_id) VALUES (?, ?, ?, ?, ?, ?)
            ON CONFLICT (id) DO UPDATE SET title = excluded.title, done = excluded.done,
                                           priority = excluded.priority, list_id = excluded.list_id`,
-        ).run(id, title, completed ? 1 : 0, priority, listId);
+        ).run(id, title, completed ? 1 : 0, priority, listId, ownerId);
         setTags(id, tags);
         return { task: store.get(id), created: !existed };
       });
     },
 
     /** Changes only the given fields. Returns undefined when there is no such task. */
-    update(id, changes) {
+    update(id, changes, ownerId) {
       return transaction(db, () => {
-        const current = store.get(id);
+        const current = store.get(id, ownerId);
         if (!current) return undefined;
         const next = { ...current, ...changes };
         if (changes.listId !== undefined) assertListExists(next.listId);
@@ -143,21 +159,23 @@ export function openStore(file = ':memory:') {
     },
 
     /** Returns true if a task was deleted. Its task_tags rows go with it (ON DELETE CASCADE). */
-    remove(id) {
-      return db.prepare('DELETE FROM tasks WHERE id = ?').run(id).changes > 0;
+    remove(id, ownerId) {
+      const [owned, ownerParams] = ownerClause(ownerId);
+      return db.prepare(`DELETE FROM tasks WHERE id = ? AND ${owned}`).run(id, ...ownerParams).changes > 0;
     },
 
     /** Every list with how many tasks it has, and how many are open: one query with a GROUP BY. */
-    lists() {
+    lists(ownerId) {
+      const [owned, ownerParams] = ownerClause(ownerId, 't.owner_id');
       return db
         .prepare(
           `SELECT l.id, l.name, COUNT(t.id) AS taskCount, COALESCE(SUM(t.done = 0), 0) AS openCount
              FROM lists l
-             LEFT JOIN tasks t ON t.list_id = l.id
+             LEFT JOIN tasks t ON t.list_id = l.id AND ${owned}
             GROUP BY l.id
             ORDER BY l.id`,
         )
-        .all()
+        .all(...ownerParams)
         .map(row => ({ ...row }));
     },
 
@@ -176,13 +194,36 @@ export function openStore(file = ':memory:') {
      * Moves tasks to another list: all of them, or (if any is missing) none of them.
      * Returns how many moved.
      */
-    moveTasks(taskIds, listId) {
+    moveTasks(taskIds, listId, ownerId) {
+      const [owned, ownerParams] = ownerClause(ownerId);
       if (!db.prepare('SELECT 1 FROM lists WHERE id = ?').get(listId)) throw new StoreError('not_found', `List ${listId} not found`);
       for (const id of taskIds) {
-        const { changes } = db.prepare('UPDATE tasks SET list_id = ? WHERE id = ?').run(listId, id);
+        const { changes } = db.prepare(`UPDATE tasks SET list_id = ? WHERE id = ? AND ${owned}`).run(listId, id, ...ownerParams);
         if (changes === 0) throw new StoreError('invalid', `Task ${id} does not exist`);
       }
       return taskIds.length;
+    },
+
+    /** Creates an account. Emails are unique, ignoring case. */
+    createUser(email, passwordHash) {
+      try {
+        const { lastInsertRowid } = db.prepare('INSERT INTO users (email, password_hash) VALUES (?, ?)').run(email, passwordHash);
+        return { id: Number(lastInsertRowid), email };
+      } catch (err) {
+        if (err.errcode === 2067) throw new StoreError('conflict', 'An account with that email already exists');
+        throw err;
+      }
+    },
+
+    /** The account with this email, including its password hash (for logging in only). */
+    findUserByEmail(email) {
+      const row = db.prepare('SELECT id, email, password_hash FROM users WHERE email = ?').get(email);
+      return row && { id: row.id, email: row.email, passwordHash: row.password_hash };
+    },
+
+    getUser(id) {
+      const row = db.prepare('SELECT id, email FROM users WHERE id = ?').get(id);
+      return row && { ...row };
     },
 
     close() {

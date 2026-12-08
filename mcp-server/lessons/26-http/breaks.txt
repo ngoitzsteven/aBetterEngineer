@@ -1,0 +1,68 @@
+# Edits that turn the working API (api-server/) into this lesson's broken files.
+# Regenerate the broken files with: node scripts/make-broken.js (see that file for the format).
+
+@@ api/src/app.js
+<<<<<<< working
+    const task = store.get(parseId(params.id), user.id);
+    if (!task) throw new HttpError(404, `Task ${params.id} not found`);
+    sendJson(res, 200, present(task));
+=======
+    const task = store.get(parseId(params.id), user.id);
+    if (!task) return sendJson(res, 200, { error: 'Not found' });
+    sendJson(res, 200, present(task));
+>>>>>>> broken
+<<<<<<< working
+
+  // PUT replaces the whole task at a known id, creating it if needed. Sending it twice changes nothing
+  // the second time (idempotent), so a client can safely retry after a network error.
+  router.add('PUT', '/tasks/:id', async ({ req, res, params, user }) => {
+    const id = parseId(params.id);
+    const input = validateTask(await readJson(req), ['title', 'completed', 'priority']);
+    const { task, created } = store.put(id, input, user.id);
+    sendJson(res, created ? 201 : 200, present(task));
+  });
+=======
+
+  // Saves a task the client created offline, at the id the client chose.
+  router.add('PUT', '/tasks/:id', async ({ req, res, user }) => {
+    const input = validateTask(await readJson(req), ['title', 'completed', 'priority']);
+    const task = store.create(input, user.id);
+    sendJson(res, 201, present(task));
+  });
+>>>>>>> broken
+<<<<<<< working
+  function setCorsHeaders(req, res) {
+    if (req.headers.origin === allowedOrigin) {
+      res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true'); // lets the browser send the session cookie
+      res.setHeader('Access-Control-Expose-Headers', 'Location, Link');
+      res.setHeader('Vary', 'Origin');
+    }
+  }
+=======
+  function setCorsHeaders(req, res) {
+    // TODO
+  }
+>>>>>>> broken
+<<<<<<< working
+    try {
+      // Preflight: before a cross-origin POST/PUT/PATCH/DELETE with JSON, the browser asks first.
+      if (req.method === 'OPTIONS') {
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+        res.setHeader('Access-Control-Max-Age', '600');
+        return sendJson(res, 204);
+      }
+      const url = new URL(req.url, 'http://localhost');
+      const match = router.match(req.method, url.pathname);
+      if (!match) throw new HttpError(404, `No route for ${req.method} ${url.pathname}`);
+      if (match.allowed) {
+        res.setHeader('Allow', match.allowed.join(', '));
+        throw new HttpError(405, `${req.method} is not allowed on ${url.pathname}`);
+      }
+=======
+    try {
+      const url = new URL(req.url, 'http://localhost');
+      const match = router.match(req.method, url.pathname);
+      if (!match || match.allowed) return sendJson(res, 200, { error: 'Not found' });
+>>>>>>> broken

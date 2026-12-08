@@ -1,0 +1,71 @@
+# Edits that turn the working API (api-server/) into this lesson's broken files.
+# Regenerate the broken files with: node scripts/make-broken.js (see that file for the format).
+
+@@ api/src/db.js
+<<<<<<< working
+  migrate(db);
+  // SQLite ignores REFERENCES clauses unless this is on, and it is off by default for every connection.
+  db.exec('PRAGMA foreign_keys = ON');
+  return db;
+=======
+  migrate(db);
+  return db;
+>>>>>>> broken
+
+@@ api/src/store.js
+<<<<<<< working
+        .all(...params, limit);
+      // Two queries in total, however many tasks: not one more query per task (the "N+1" problem).
+      const tags = tagsFor(rows.map(row => row.id));
+      return rows.map(row => toTask(row, tags.get(row.id)));
+    },
+=======
+        .all(...params, limit);
+      return rows.map(row => toTask(row, tagsFor([row.id]).get(row.id)));
+    },
+>>>>>>> broken
+<<<<<<< working
+    moveTasks(taskIds, listId, ownerId) {
+      const [owned, ownerParams] = ownerClause(ownerId);
+      return transaction(db, () => {
+        if (!db.prepare('SELECT 1 FROM lists WHERE id = ?').get(listId)) throw new StoreError('not_found', `List ${listId} not found`);
+        for (const id of taskIds) {
+          const { changes } = db.prepare(`UPDATE tasks SET list_id = ? WHERE id = ? AND ${owned}`).run(listId, id, ...ownerParams);
+          if (changes === 0) throw new StoreError('invalid', `Task ${id} does not exist`);
+        }
+        return taskIds.length;
+      });
+    },
+=======
+    moveTasks(taskIds, listId, ownerId) {
+      const [owned, ownerParams] = ownerClause(ownerId);
+      if (!db.prepare('SELECT 1 FROM lists WHERE id = ?').get(listId)) throw new StoreError('not_found', `List ${listId} not found`);
+      for (const id of taskIds) {
+        const { changes } = db.prepare(`UPDATE tasks SET list_id = ? WHERE id = ? AND ${owned}`).run(listId, id, ...ownerParams);
+        if (changes === 0) throw new StoreError('invalid', `Task ${id} does not exist`);
+      }
+      return taskIds.length;
+    },
+>>>>>>> broken
+
+@@ api/migrations/002-lists-and-tags.sql
+<<<<<<< working
+  id   INTEGER PRIMARY KEY,
+  name TEXT    NOT NULL UNIQUE
+);
+
+CREATE TABLE task_tags (
+  task_id INTEGER NOT NULL REFERENCES tasks (id) ON DELETE CASCADE,  -- deleting a task removes its links
+  tag_id  INTEGER NOT NULL REFERENCES tags (id) ON DELETE CASCADE,
+  PRIMARY KEY (task_id, tag_id)                                      -- a task has each tag at most once
+);
+=======
+  id   INTEGER PRIMARY KEY,
+  name TEXT    NOT NULL
+);
+
+CREATE TABLE task_tags (
+  task_id INTEGER NOT NULL,
+  tag_id  INTEGER NOT NULL
+);
+>>>>>>> broken

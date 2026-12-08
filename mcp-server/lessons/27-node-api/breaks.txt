@@ -1,0 +1,57 @@
+# Edits that turn the working API (api-server/) into this lesson's broken files.
+# Regenerate the broken files with: node scripts/make-broken.js (see that file for the format).
+
+@@ api/src/app.js
+<<<<<<< working
+    const input = validateTask(await readJson(req), ['title']);
+    const task = store.create(input, user.id);
+    // 201 Created, with the new task and where to find it.
+    sendJson(res, 201, present(task), { Location: `/tasks/${task.id}` });
+  });
+=======
+    const input = validateTask(await readJson(req), ['title']);
+    store.create(input);
+    sendJson(res, 200);
+  });
+>>>>>>> broken
+<<<<<<< working
+  // One task: /tasks/:id
+  router.add('GET', '/tasks/:id', ({ res, params, user }) => {
+    const task = store.get(parseId(params.id), user.id);
+    if (!task) throw new HttpError(404, `Task ${params.id} not found`);
+    sendJson(res, 200, present(task));
+  });
+
+  // PUT replaces the whole task at a known id, creating it if needed. Sending it twice changes nothing
+=======
+  // One task: /tasks/:id
+  // PUT replaces the whole task at a known id, creating it if needed. Sending it twice changes nothing
+>>>>>>> broken
+<<<<<<< working
+    } catch (err) {
+      // Error-handling "middleware": every failure becomes the same JSON shape, and the server keeps running.
+      if (err instanceof HttpError) return sendError(res, err.status, err.message, err.details);
+      if (err instanceof StoreError) return sendError(res, STORE_ERROR_STATUS[err.kind] ?? 500, err.message);
+      console.error(err);
+      sendError(res, 500, 'Internal server error');
+    }
+=======
+    } finally {
+      // TODO: turn errors into JSON responses instead of crashing the server
+    }
+>>>>>>> broken
+
+@@ api/src/http.js
+<<<<<<< working
+  if (text.trim() === '') return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new HttpError(400, 'Request body is not valid JSON');
+  }
+}
+=======
+  if (text.trim() === '') return undefined;
+  return JSON.parse(text);
+}
+>>>>>>> broken

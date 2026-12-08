@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { runBuild } from '../src/build.js';
 import { runChecks } from '../src/checks.js';
 import { applyLesson, loadLessons } from '../src/lessons.js';
+import { buildBrokenFiles } from '../scripts/make-broken.js';
 import { TEMPLATE_DIR, createProject, exists, restoreFiles, templatePath } from '../src/project.js';
 
 const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'abe-test-'));
@@ -52,6 +53,12 @@ for (const lesson of lessons) {
     }
   });
 }
+
+test('broken API files match api-server/ plus each lesson\'s breaks.txt', async () => {
+  for (const { lesson, rel, file, text } of await buildBrokenFiles()) {
+    assert.equal(await fs.readFile(file, 'utf8'), text, `${lesson}/broken/${rel} is out of date: run node scripts/make-broken.js`);
+  }
+});
 
 test('cleanup', async () => {
   await fs.rm(dir, { recursive: true, force: true });

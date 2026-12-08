@@ -13,6 +13,8 @@ api/
     validate.js  checks request bodies against a schema, throws HttpError 400
     store.js     all the SQL (node:sqlite), throws StoreError
     db.js        opens the database and runs migrations
+    auth.js      password hashing and session tokens
+    config.js    reads configuration from environment variables
   migrations/    the schema, one numbered .sql file per change
   test/          node:test tests, most of them over real HTTP
 ```
@@ -23,13 +25,13 @@ never sends a response. That is what makes each piece easy to test and change.
 ## 1. Start-up: server.js
 
 ```js
-const port = Number(process.env.PORT ?? 4000);
-const store = openStore(process.env.DB_FILE ?? 'data/tasks.db');
-const server = http.createServer(createApp({ store }));
-server.listen(port, () => console.log(`Task API listening on http://localhost:${server.address().port}`));
+const config = loadConfig();                  // PORT, DB_FILE, SESSION_SECRET... from the environment
+const store = openStore(config.dbFile);
+const server = http.createServer(createApp({ store, ...config }));
+server.listen(config.port, () => console.log(`Task API listening on http://localhost:${server.address().port}`));
 ```
 
-Configuration comes from the environment, so tests can run it with `PORT=0` (any free port) and
+Configuration comes from the environment (`config.js` reads it in one place), so tests can run it with `PORT=0` (any free port) and
 `DB_FILE=:memory:` (a throwaway database) without changing code. `createApp` receives the store
 instead of creating it: that is dependency injection, and it is why the tests can pass in a fresh one.
 

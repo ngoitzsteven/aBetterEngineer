@@ -2,13 +2,13 @@
 
 Learn the foundations of software engineering by fixing a real app. An MCP server (used from Claude Code, Claude Desktop or any MCP client) introduces a topic, breaks the matching code in a small Stencil app, then checks your fix and gives hints. Everything runs locally, at your own pace.
 
-The current lessons cover front-end foundations (components, props, state, events, forms, CSS, pure functions, data manipulation, debugging, async data and accessibility), language foundations (JavaScript core, TypeScript, numbers, dates and text, regular expressions), code design (object-oriented and functional programming, data structures, error handling), responsive CSS and front-end testing, and engineering practice (code review and documentation), the back end (HTTP, building an API with Node.js, databases and SQL, API design), and everyday tools (git, the command line and npm, and the debugger). The tool lessons need git and a terminal. Every lesson comes with a topic intro and a commented worked example. See [docs/LESSON_PLAN.md](docs/LESSON_PLAN.md).
+The current lessons cover front-end foundations (components, props, state, events, forms, CSS, pure functions, data manipulation, debugging, async data and accessibility), language foundations (JavaScript core, TypeScript, numbers, dates and text, regular expressions), code design (object-oriented and functional programming, data structures, error handling), responsive CSS and front-end testing, and engineering practice (code review and documentation), the back end (HTTP, building an API with Node.js, databases and SQL, API design, authentication), and everyday tools (git, the command line and npm, and the debugger). The tool lessons need git and a terminal. Every lesson comes with a topic intro and a commented worked example. See [docs/LESSON_PLAN.md](docs/LESSON_PLAN.md).
 
 ## Repository layout
 
 - `stencil-app/` the working task-board app (the reference solution for every lesson). Lessons never modify it.
 - `stencil-app/src/examples/` one commented worked example per lesson. Open http://localhost:3333/examples.html while `npm start` runs.
-- `api-server/` the working task API (plain Node.js, no dependencies) used by the back-end lessons. Your copy is `workspace/api/`: run it with `cd api && npm start`.
+- `api-server/` the working task API (plain Node.js, no dependencies) used by the back-end lessons. Your copy is `workspace/api/`: run it with `cd api && npm start`. Configuration comes from environment variables or `api/.env` (see `api/.env.example`).
 - `mcp-server/` the MCP server and its lessons (`mcp-server/lessons/`).
 - `workspace/` your copy of the app, created by the server. Ignored by git.
 
