@@ -2,7 +2,7 @@
 
 Learn the foundations of software engineering by fixing a real app. An MCP server (used from Claude Code, Claude Desktop or any MCP client) introduces a topic, breaks the matching code in a small Stencil app, then checks your fix and gives hints. Everything runs locally, at your own pace.
 
-The current lessons cover front-end foundations (components, props, state, events, forms, CSS, pure functions, data manipulation, debugging, async data and accessibility), language foundations (JavaScript core, TypeScript, numbers, dates and text, and regular expressions), and everyday tools (git, the command line and npm, and the debugger). The tool lessons need git and a terminal. Every lesson comes with a topic intro and a commented worked example. See [docs/LESSON_PLAN.md](docs/LESSON_PLAN.md).
+The current lessons cover front-end foundations (components, props, state, events, forms, CSS, pure functions, data manipulation, debugging, async data and accessibility), language foundations (JavaScript core, TypeScript, numbers, dates and text, regular expressions), code design (object-oriented and functional programming, data structures, error handling), and everyday tools (git, the command line and npm, and the debugger). The tool lessons need git and a terminal. Every lesson comes with a topic intro and a commented worked example. See [docs/LESSON_PLAN.md](docs/LESSON_PLAN.md).
 
 ## Repository layout
 
