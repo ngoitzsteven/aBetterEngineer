@@ -4,7 +4,7 @@ One small, heavily commented example per lesson. Each one shows the concept in a
 task board, so you can study the pattern and then apply it yourself in the lesson.
 
 Run `npm start` and open http://localhost:3333/examples.html to see the components running.
-The `.ts` files (logic, data, debugging, and lessons 11 to 14) are plain functions: read them, or paste them into the browser console.
+The `.ts` files (logic, data, debugging, and lessons 11 to 14 and 18 to 21) are plain functions: read them, or paste them into the browser console.
 
 | Lesson | Example |
 |---|---|
@@ -25,5 +25,9 @@ The `.ts` files (logic, data, debugging, and lessons 11 to 14) are plain functio
 | 15. Git and collaboration | `15-git/workflow.md` |
 | 16. Command line and npm | `16-command-line/cheatsheet.md` |
 | 17. Using a debugger | `17-debugger/walkthrough.md` |
+| 18. Object-oriented programming | `18-oop/notifications.ts` |
+| 19. Functional programming | `19-functional/playlist-pipeline.ts` |
+| 20. Data structures | `20-data-structures/library.ts` |
+| 21. Error handling | `21-error-handling/payments.ts` |
 
 Lessons never change these files.
