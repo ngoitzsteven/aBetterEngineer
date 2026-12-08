@@ -1,11 +1,13 @@
 // The task API: routes, CORS and error handling, on plain node:http.
+import { hashPassword, readCookie, SESSION_COOKIE, sessionCookie, signToken, verifyPassword, verifyToken } from './auth.js';
 import { HttpError, readJson, sendError, sendJson } from './http.js';
 import { createRouter } from './router.js';
-import { StoreError } from './store.js';
-import { listSchema, moveSchema, parseId, validate, validateTask } from './validate.js';
+import { GUEST_ID, StoreError } from './store.js';
+import { credentialsSchema, listSchema, moveSchema, parseId, validate, validateTask } from './validate.js';
 
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 100;
+const SESSION_SECONDS = 60 * 60;
 
 /**
  * What a task looks like in a response. `done` is the old name of `completed`: it is still sent so
@@ -48,16 +50,62 @@ function parseListQuery(query) {
 
 /**
  * Builds the request handler. Pass it to http.createServer().
- * @param {{ store: ReturnType<import('./store.js').openStore>, allowedOrigin?: string }} options
+ * @param {{ store: ReturnType<import('./store.js').openStore>, allowedOrigin?: string, sessionSecret: string, requireLogin?: boolean }} options
  */
-export function createApp({ store, allowedOrigin = 'http://localhost:3333' }) {
+export function createApp({ store, allowedOrigin = 'http://localhost:3333', sessionSecret, requireLogin = false }) {
+  if (!sessionSecret) throw new Error('createApp needs a sessionSecret');
   const router = createRouter();
 
+  /**
+   * Authentication: who is making this request? A session token comes from the session cookie (browsers)
+   * or an Authorization: Bearer header (scripts). No token means the guest, unless login is required.
+   * A token that is present but invalid or expired is a 401, never a silent fallback to the guest.
+   */
+  function authenticate(req) {
+    const bearer = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];
+    const token = bearer ?? readCookie(req, SESSION_COOKIE);
+    if (!token) {
+      if (requireLogin) throw new HttpError(401, 'Log in first');
+      return { id: GUEST_ID, guest: true };
+    }
+    const claims = verifyToken(token, sessionSecret);
+    const user = claims && store.getUser(claims.sub);
+    if (!user) throw new HttpError(401, 'Your session is invalid or has expired. Log in again.');
+    return user;
+  }
+
+  // Accounts: /auth
+  router.add('POST', '/auth/register', async ({ req, res }) => {
+    const { email, password } = validate(credentialsSchema, await readJson(req), ['email', 'password'], 'Invalid account');
+    const user = store.createUser(email, await hashPassword(password));
+    sendJson(res, 201, user);
+  });
+
+  router.add('POST', '/auth/login', async ({ req, res }) => {
+    const { email, password } = validate(credentialsSchema, await readJson(req), ['email', 'password'], 'Invalid login');
+    const user = store.findUserByEmail(email);
+    // The same answer for "no such email" and "wrong password", so nobody can find out who has an account.
+    if (!user || !(await verifyPassword(password, user.passwordHash))) throw new HttpError(401, 'Wrong email or password');
+    const token = signToken({ sub: user.id }, sessionSecret, SESSION_SECONDS);
+    // The token goes in an HttpOnly cookie, not the body: page JavaScript (and so an XSS bug) never sees it.
+    sendJson(res, 200, { id: user.id, email: user.email }, { 'Set-Cookie': sessionCookie(token, SESSION_SECONDS) });
+  });
+
+  router.add('POST', '/auth/logout', ({ res }) => {
+    sendJson(res, 204, undefined, { 'Set-Cookie': sessionCookie('', 0) });
+  });
+
+  router.add('GET', '/auth/me', ({ res, user }) => {
+    if (user.guest) throw new HttpError(401, 'You are not logged in');
+    sendJson(res, 200, user);
+  });
+
   // Collection: /tasks?listId=&completed=&tag=&limit=&cursor=
-  router.add('GET', '/tasks', ({ res, url }) => {
+  // Authorization: every task route passes user.id, so each user only ever sees and changes their own tasks.
+  router.add('GET', '/tasks', ({ res, url, user }) => {
     const options = parseListQuery(url.searchParams);
     // Ask for one more than a page: if it comes back, there is a next page.
-    const rows = store.list({ ...options, limit: options.limit + 1 });
+    const rows = store.list({ ...options, ownerId: user.id, limit: options.limit + 1 });
     const page = rows.slice(0, options.limit);
     const headers = {};
     if (rows.length > options.limit) {
@@ -69,7 +117,7 @@ export function createApp({ store, allowedOrigin = 'http://localhost:3333' }) {
     sendJson(res, 200, page.map(present), headers);
   });
 
-  router.add('POST', '/tasks', async ({ req, res }) => {
+  router.add('POST', '/tasks', async ({ req, res, user }) => {
     const input = validateTask(await readJson(req), ['title']);
     store.create(input);
     sendJson(res, 200);
@@ -78,28 +126,29 @@ export function createApp({ store, allowedOrigin = 'http://localhost:3333' }) {
   // One task: /tasks/:id
   // PUT replaces the whole task at a known id, creating it if needed. Sending it twice changes nothing
   // the second time (idempotent), so a client can safely retry after a network error.
-  router.add('PUT', '/tasks/:id', async ({ req, res, params }) => {
+  router.add('PUT', '/tasks/:id', async ({ req, res, params, user }) => {
     const id = parseId(params.id);
     const input = validateTask(await readJson(req), ['title', 'completed', 'priority']);
-    const { task, created } = store.put(id, input);
+    const { task, created } = store.put(id, input, user.id);
     sendJson(res, created ? 201 : 200, present(task));
   });
 
-  router.add('PATCH', '/tasks/:id', async ({ req, res, params }) => {
+  router.add('PATCH', '/tasks/:id', async ({ req, res, params, user }) => {
     const id = parseId(params.id);
     const changes = validateTask(await readJson(req));
-    const task = store.update(id, changes);
+    const task = store.update(id, changes, user.id);
     if (!task) throw new HttpError(404, `Task ${params.id} not found`);
     sendJson(res, 200, present(task));
   });
 
-  router.add('DELETE', '/tasks/:id', ({ res, params }) => {
-    if (!store.remove(parseId(params.id))) throw new HttpError(404, `Task ${params.id} not found`);
+  router.add('DELETE', '/tasks/:id', ({ res, params, user }) => {
+    // Another user's task gets the same 404 as a missing one: no hint that it exists.
+    if (!store.remove(parseId(params.id), user.id)) throw new HttpError(404, `Task ${params.id} not found`);
     sendJson(res, 204);
   });
 
   // Lists: /lists
-  router.add('GET', '/lists', ({ res }) => sendJson(res, 200, store.lists()));
+  router.add('GET', '/lists', ({ res, user }) => sendJson(res, 200, store.lists(user.id)));
 
   router.add('POST', '/lists', async ({ req, res }) => {
     const { name } = validate(listSchema, await readJson(req), ['name'], 'Invalid list');
@@ -108,16 +157,17 @@ export function createApp({ store, allowedOrigin = 'http://localhost:3333' }) {
   });
 
   // Move tasks into a list: POST /lists/2/tasks with { "taskIds": [1, 5] }. All move, or none do.
-  router.add('POST', '/lists/:id/tasks', async ({ req, res, params }) => {
+  router.add('POST', '/lists/:id/tasks', async ({ req, res, params, user }) => {
     const listId = parseId(params.id, 'list id');
     const { taskIds } = validate(moveSchema, await readJson(req), ['taskIds']);
-    sendJson(res, 200, { moved: store.moveTasks(taskIds, listId) });
+    sendJson(res, 200, { moved: store.moveTasks(taskIds, listId, user.id) });
   });
 
   /** CORS: tells the browser which other origin (the front end) may read our responses. */
   function setCorsHeaders(req, res) {
     if (req.headers.origin === allowedOrigin) {
       res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true'); // lets the browser send the session cookie
       res.setHeader('Access-Control-Expose-Headers', 'Location, Link');
       res.setHeader('Vary', 'Origin');
     }
@@ -129,7 +179,7 @@ export function createApp({ store, allowedOrigin = 'http://localhost:3333' }) {
       // Preflight: before a cross-origin POST/PUT/PATCH/DELETE with JSON, the browser asks first.
       if (req.method === 'OPTIONS') {
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
         res.setHeader('Access-Control-Max-Age', '600');
         return sendJson(res, 204);
       }
@@ -140,11 +190,22 @@ export function createApp({ store, allowedOrigin = 'http://localhost:3333' }) {
         res.setHeader('Allow', match.allowed.join(', '));
         throw new HttpError(405, `${req.method} is not allowed on ${url.pathname}`);
       }
-      await match.handler({ req, res, url, params: match.params });
+      // `user` is worked out only when a handler asks for it, so /auth/login still works with an expired cookie.
+      let user;
+      await match.handler({
+        req,
+        res,
+        url,
+        params: match.params,
+        get user() {
+          user ??= authenticate(req);
+          return user;
+        },
+      });
     } finally {
       // TODO: turn errors into JSON responses instead of crashing the server
     }
   };
 }
 
-const STORE_ERROR_STATUS = { not_found: 404, conflict: 409, invalid: 400 };
+const STORE_ERROR_STATUS = { not_found: 404, conflict: 409, invalid: 400, forbidden: 403 };

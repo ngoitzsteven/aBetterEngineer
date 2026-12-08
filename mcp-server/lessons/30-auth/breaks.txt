@@ -1,0 +1,89 @@
+# Edits that turn the working API (api-server/) into this lesson's broken files.
+# Regenerate the broken files with: node scripts/make-broken.js (see that file for the format).
+
+@@ api/src/auth.js
+<<<<<<< working
+export async function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const hash = await scrypt(password, salt, KEY_LENGTH, SCRYPT);
+  return ['scrypt', SCRYPT.N, SCRYPT.r, SCRYPT.p, salt.toString('base64url'), hash.toString('base64url')].join('$');
+}
+
+/** Checks a password against a stored hash. */
+export async function verifyPassword(password, stored) {
+  const [scheme, N, r, p, salt, hash] = String(stored).split('$');
+  if (scheme !== 'scrypt' || !hash) return false;
+  const expected = Buffer.from(hash, 'base64url');
+  const actual = await scrypt(password, Buffer.from(salt, 'base64url'), expected.length, { N: Number(N), r: Number(r), p: Number(p) });
+  // timingSafeEqual takes the same time however many bytes match, so the timing leaks nothing.
+  return crypto.timingSafeEqual(actual, expected);
+}
+=======
+export async function hashPassword(password) {
+  // TODO
+  return password;
+}
+
+/** Checks a password against a stored hash. */
+export async function verifyPassword(password, stored) {
+  return password === stored;
+}
+>>>>>>> broken
+<<<<<<< working
+/** Returns the payload of a valid, unexpired token signed with this secret, or null. */
+export function verifyToken(token, secret) {
+  const parts = String(token).split('.');
+  if (parts.length !== 3) return null;
+  const [header, payload, signature] = parts;
+  let parsedHeader;
+  let claims;
+  try {
+    parsedHeader = JSON.parse(Buffer.from(header, 'base64url').toString('utf8'));
+    claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+  // Only accept the algorithm we issue. "alg": "none" tokens have no signature at all.
+  if (parsedHeader?.alg !== 'HS256') return null;
+  const expected = Buffer.from(sign(`${header}.${payload}`, secret));
+  const actual = Buffer.from(signature);
+  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
+  if (typeof claims?.exp !== 'number' || claims.exp <= Date.now() / 1000) return null;
+  return claims;
+}
+=======
+/** Returns the payload of a valid, unexpired token signed with this secret, or null. */
+export function verifyToken(token, secret) {
+  const parts = String(token).split('.');
+  if (parts.length !== 3) return null;
+  try {
+    return JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+}
+>>>>>>> broken
+
+@@ api/src/app.js
+<<<<<<< working
+    const token = signToken({ sub: user.id }, sessionSecret, SESSION_SECONDS);
+    // The token goes in an HttpOnly cookie, not the body: page JavaScript (and so an XSS bug) never sees it.
+    sendJson(res, 200, { id: user.id, email: user.email }, { 'Set-Cookie': sessionCookie(token, SESSION_SECONDS) });
+=======
+    const token = signToken({ sub: user.id }, sessionSecret, SESSION_SECONDS);
+    // The front end saves the token in localStorage and sends it as Authorization: Bearer <token>.
+    sendJson(res, 200, { id: user.id, email: user.email, token });
+>>>>>>> broken
+<<<<<<< working
+    const task = store.update(id, changes, user.id);
+=======
+    const task = store.update(id, changes);
+>>>>>>> broken
+<<<<<<< working
+  router.add('DELETE', '/tasks/:id', ({ res, params, user }) => {
+    // Another user's task gets the same 404 as a missing one: no hint that it exists.
+    if (!store.remove(parseId(params.id), user.id)) throw new HttpError(404, `Task ${params.id} not found`);
+=======
+  router.add('DELETE', '/tasks/:id', ({ res, params }) => {
+    if (!store.remove(parseId(params.id))) throw new HttpError(404, `Task ${params.id} not found`);
+>>>>>>> broken

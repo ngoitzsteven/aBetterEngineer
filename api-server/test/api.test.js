@@ -9,7 +9,7 @@ let server;
 let base;
 
 before(async () => {
-  server = http.createServer(createApp({ store: openStore(':memory:') }));
+  server = http.createServer(createApp({ store: openStore(':memory:'), sessionSecret: 'test-secret' }));
   await new Promise(resolve => server.listen(0, resolve));
   base = `http://localhost:${server.address().port}`;
 });
@@ -116,4 +116,27 @@ test('GET /tasks pages with limit and an opaque cursor in the Link header', asyn
   assert.ok(pages > 1);
   assert.equal((await fetch(`${base}/tasks?limit=0`)).status, 400);
   assert.equal((await fetch(`${base}/tasks?cursor=nope`)).status, 400);
+});
+
+test('register, log in with an HttpOnly cookie, and see only your own tasks', async () => {
+  const account = { email: 'ann@example.com', password: 'correct horse battery' };
+  assert.equal((await json('POST', '/auth/register', account)).status, 201);
+  assert.equal((await json('POST', '/auth/register', { ...account, email: 'ANN@example.com' })).status, 409);
+  assert.equal((await json('POST', '/auth/login', { ...account, password: 'wrong password' })).status, 401);
+
+  const login = await json('POST', '/auth/login', account);
+  assert.equal(login.status, 200);
+  const cookie = login.headers.get('set-cookie');
+  assert.match(cookie, /HttpOnly/);
+  assert.equal('token' in (await login.json()), false);
+  const session = { Cookie: cookie.split(';')[0], 'Content-Type': 'application/json' };
+
+  const mine = await (await fetch(`${base}/tasks`, { method: 'POST', headers: session, body: JSON.stringify({ title: 'Private' }) })).json();
+  assert.equal((await fetch(`${base}/tasks/${mine.id}`)).status, 404, 'the guest cannot see it');
+  assert.equal((await fetch(`${base}/tasks/${mine.id}`, { method: 'DELETE' })).status, 404, 'or delete it');
+  assert.equal((await fetch(`${base}/tasks/${mine.id}`, { headers: session })).status, 200);
+  assert.equal((await fetch(`${base}/auth/me`, { headers: session })).status, 200);
+  assert.equal((await fetch(`${base}/auth/me`, { headers: { Authorization: 'Bearer forged.token.here' } })).status, 401);
+  // An expired cookie must not stop you logging in again.
+  assert.equal((await fetch(`${base}/auth/login`, { method: 'POST', headers: { ...session, Cookie: 'session=expired.x.y' }, body: JSON.stringify(account) })).status, 200);
 });

@@ -1,0 +1,197 @@
+# Edits that turn the working API (api-server/) into this lesson's broken files.
+# Regenerate the broken files with: node scripts/make-broken.js (see that file for the format).
+
+@@ api/src/app.js
+<<<<<<< working
+
+const DEFAULT_PAGE_SIZE = 50;
+const MAX_PAGE_SIZE = 100;
+const SESSION_SECONDS = 60 * 60;
+
+/**
+ * What a task looks like in a response. `done` is the old name of `completed`: it is still sent so
+ * clients written before the rename keep working. Removing it would be a breaking change (a new version).
+ */
+const present = task => ({ ...task, done: task.completed });
+
+/** A cursor is an opaque string to the client. Inside, it is the id of the last task on the page. */
+const encodeCursor = id => Buffer.from(`id:${id}`).toString('base64url');
+function decodeCursor(cursor) {
+  const match = /^id:([1-9]\d*)$/.exec(Buffer.from(cursor, 'base64url').toString('utf8'));
+  if (!match) throw new HttpError(400, 'Invalid cursor', [{ field: 'cursor', message: 'is not a cursor this API returned' }]);
+  return Number(match[1]);
+}
+
+/** Reads the filters and paging options for GET /tasks from the query string. */
+function parseListQuery(query) {
+=======
+
+const SESSION_SECONDS = 60 * 60;
+
+const present = task => task;
+
+/** Reads the filters for GET /tasks from the query string. */
+function parseListQuery(query) {
+>>>>>>> broken
+<<<<<<< working
+  if (query.has('tag')) options.tag = query.get('tag');
+  options.limit = DEFAULT_PAGE_SIZE;
+  if (query.has('limit')) {
+    const limit = Number(query.get('limit'));
+    if (Number.isInteger(limit) && limit >= 1 && limit <= MAX_PAGE_SIZE) options.limit = limit;
+    else problems.push({ field: 'limit', message: `must be a whole number from 1 to ${MAX_PAGE_SIZE}` });
+  }
+  if (problems.length) throw new HttpError(400, 'Invalid query', problems);
+  if (query.has('cursor')) options.afterId = decodeCursor(query.get('cursor'));
+  return options;
+=======
+  if (query.has('tag')) options.tag = query.get('tag');
+  if (problems.length) throw new HttpError(400, 'Invalid query', problems);
+  return options;
+>>>>>>> broken
+<<<<<<< working
+
+  // Authorization: every task route passes user.id, so each user only ever sees and changes their own tasks.
+  router.add('GET', '/tasks', ({ res, url, user }) => {
+    const options = parseListQuery(url.searchParams);
+    // Ask for one more than a page: if it comes back, there is a next page.
+    const rows = store.list({ ...options, ownerId: user.id, limit: options.limit + 1 });
+    const page = rows.slice(0, options.limit);
+    const headers = {};
+    if (rows.length > options.limit) {
+      const next = new URLSearchParams(url.searchParams);
+      next.set('limit', String(options.limit));
+      next.set('cursor', encodeCursor(page.at(-1).id));
+      headers.Link = `</tasks?${next}>; rel="next"`;
+    }
+    sendJson(res, 200, page.map(present), headers);
+  });
+=======
+
+  // Collection: /tasks?listId=&completed=&tag=
+  router.add('GET', '/tasks', ({ res, url, user }) => {
+    const options = parseListQuery(url.searchParams);
+    sendJson(res, 200, store.list({ ...options, ownerId: user.id }).map(present));
+  });
+>>>>>>> broken
+<<<<<<< working
+      const match = router.match(req.method, url.pathname);
+      if (!match) throw new HttpError(404, `No route for ${req.method} ${url.pathname}`);
+      if (match.allowed) {
+        res.setHeader('Allow', match.allowed.join(', '));
+        throw new HttpError(405, `${req.method} is not allowed on ${url.pathname}`);
+      }
+=======
+      const match = router.match(req.method, url.pathname);
+      if (!match) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        return res.end('Not found');
+      }
+      if (match.allowed) {
+        res.writeHead(405, { 'Content-Type': 'text/plain', Allow: match.allowed.join(', ') });
+        return res.end(`${req.method} is not allowed`);
+      }
+>>>>>>> broken
+<<<<<<< working
+    } catch (err) {
+      // Error-handling "middleware": every failure becomes the same JSON shape, and the server keeps running.
+      if (err instanceof HttpError) return sendError(res, err.status, err.message, err.details);
+      if (err instanceof StoreError) return sendError(res, STORE_ERROR_STATUS[err.kind] ?? 500, err.message);
+      console.error(err);
+      sendError(res, 500, 'Internal server error');
+    }
+=======
+    } catch (err) {
+      if (err instanceof HttpError) return sendJson(res, err.status, { message: err.message, errors: err.details });
+      if (err instanceof StoreError) return sendJson(res, STORE_ERROR_STATUS[err.kind] ?? 500, { error: err.message });
+      console.error(err);
+      sendJson(res, 500, 'Internal server error');
+    }
+>>>>>>> broken
+
+@@ api/src/validate.js
+<<<<<<< working
+  completed: { type: 'boolean' },
+  done: { type: 'boolean' }, // the old name of completed, still accepted (see validateTask)
+  priority: { type: 'integer', enum: [1, 2, 3] },
+=======
+  completed: { type: 'boolean' },
+  priority: { type: 'integer', enum: [1, 2, 3] },
+>>>>>>> broken
+<<<<<<< working
+function check(rule, value) {
+  switch (rule.type) {
+    case 'string': {
+      if (typeof value !== 'string') return { error: 'must be a string' };
+      const text = rule.trim ? value.trim() : value;
+      if (rule.minLength !== undefined && text.length < rule.minLength) return { error: rule.minLength === 1 ? 'must not be empty' : `must be at least ${rule.minLength} characters` };
+      if (rule.maxLength !== undefined && text.length > rule.maxLength) return { error: `must be at most ${rule.maxLength} characters` };
+      if (rule.format === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return { error: 'must be an email address' };
+      return { value: text };
+    }
+    case 'integer': {
+      if (!Number.isInteger(value)) return { error: 'must be a whole number' };
+      if (rule.enum && !rule.enum.includes(value)) return { error: `must be one of ${rule.enum.join(', ')}` };
+      if (rule.min !== undefined && value < rule.min) return { error: `must be at least ${rule.min}` };
+      if (rule.max !== undefined && value > rule.max) return { error: `must be at most ${rule.max}` };
+      return { value };
+    }
+    case 'boolean':
+      return typeof value === 'boolean' ? { value } : { error: 'must be true or false' };
+    case 'array': {
+      if (!Array.isArray(value)) return { error: 'must be an array' };
+      if (rule.minItems !== undefined && value.length < rule.minItems) return { error: `must have at least ${rule.minItems} item(s)` };
+      if (rule.maxItems !== undefined && value.length > rule.maxItems) return { error: `must have at most ${rule.maxItems} items` };
+      const items = [];
+      for (const [i, item] of value.entries()) {
+        const result = check(rule.items, item);
+        if (result.error) return { error: `item ${i} ${result.error}` };
+        items.push(result.value);
+      }
+      return { value: items };
+    }
+    default:
+      throw new Error(`Unknown schema type ${rule.type}`);
+  }
+}
+=======
+function check(rule, value) {
+  if (rule.type === 'integer' && typeof value !== 'number') return { error: 'must be a number' };
+  if (rule.type === 'array' && !Array.isArray(value)) return { error: 'must be an array' };
+  if (rule.type !== 'integer' && rule.type !== 'array' && typeof value !== rule.type) return { error: `must be a ${rule.type}` };
+  return { value };
+}
+>>>>>>> broken
+<<<<<<< working
+  for (const [field, input] of Object.entries(body)) {
+    if (!(field in schema)) {
+      problems.push({ field, message: 'is not a known field' });
+      continue;
+    }
+    const result = check(schema[field], input);
+=======
+  for (const [field, input] of Object.entries(body)) {
+    if (!(field in schema)) continue;
+    const result = check(schema[field], input);
+>>>>>>> broken
+<<<<<<< working
+
+/**
+ * Validates a task. `done` was renamed to `completed`, but older clients (like the task board) still
+ * send done, so both are accepted: done is copied to completed. Sending both with different values is an error.
+ */
+export function validateTask(body, required = []) {
+  const renamed = isObject(body) && body.done !== undefined && body.completed === undefined ? { ...body, completed: body.done } : body;
+  const value = validate(taskSchema, renamed, required, 'Invalid task');
+  if (value.done !== undefined && value.done !== value.completed) {
+    throw new HttpError(400, 'Invalid task', [{ field: 'done', message: 'is the old name of completed: send one or the other' }]);
+  }
+  delete value.done;
+  delete value.id;
+=======
+
+/** Validates a task. */
+export function validateTask(body, required = []) {
+  const value = validate(taskSchema, body, required, 'Invalid task');
+  delete value.id;
+>>>>>>> broken

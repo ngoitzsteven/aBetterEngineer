@@ -4,7 +4,7 @@ import { HttpError } from './http.js';
 /**
  * A schema says what each field may be. Rules:
  *   type: 'string' | 'integer' | 'boolean' | 'array'
- *   string: trim, minLength, maxLength     integer: min, max, enum     array: items (a rule), minItems, maxItems
+ *   string: trim, minLength, maxLength, format ('email')   integer: min, max, enum   array: items (a rule), minItems, maxItems
  * Fields not in the schema are rejected, so a typo like "titel" is an error instead of silently ignored.
  */
 export const taskSchema = {
@@ -18,6 +18,12 @@ export const taskSchema = {
 
 export const listSchema = {
   name: { type: 'string', trim: true, minLength: 1, maxLength: 60 },
+};
+
+export const credentialsSchema = {
+  email: { type: 'string', trim: true, maxLength: 254, format: 'email' },
+  // Long passphrases are good; a maximum only stops absurd inputs from tying up the server while hashing.
+  password: { type: 'string', minLength: 8, maxLength: 200 },
 };
 
 export const moveSchema = {

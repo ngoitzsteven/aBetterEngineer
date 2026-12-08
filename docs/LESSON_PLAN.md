@@ -9,7 +9,9 @@ Every lesson follows the same loop:
 5. **Study the worked example.** Every lesson has a small, commented example in `src/examples/` that shows the same concept in a different setting (open `examples.html` in the dev server to see them running). Intros, `start_lesson` and hints point to it. Lessons never change these files.
 6. **Stuck?** `get_hint` (levels 1 to 3, from nudge to near-answer), then `show_solution` to compare.
 
-The back-end lessons (26 onward) use `api/`, a small task API next to the app (copied from `api-server/`). It is plain Node.js with no dependencies: `node:http`, `node:sqlite` and `node:test`. `check_work` starts the student's API in a child process on a free port with an in-memory database and calls it over real HTTP (`withApi` in `mcp-server/src/api-runner.js`), so a crash in their code cannot take down the MCP server. Lessons that test the store or schema directly use `withApiModules`, which imports a fresh copy of `api/src` and `api/migrations`. The schema lives in numbered files in `api/migrations/`.
+The back-end lessons (26 onward) use `api/`, a small task API next to the app (copied from `api-server/`). It is plain Node.js with no dependencies: `node:http`, `node:sqlite` and `node:test`. `check_work` starts the student's API in a child process on a free port with an in-memory database and calls it over real HTTP (`withApi` in `mcp-server/src/api-runner.js`), so a crash in their code cannot take down the MCP server. Lessons that test the store or schema directly use `withApiModules`, which imports a fresh copy of `api/src` and `api/migrations`. The schema lives in numbered files in `api/migrations/`. Requests without a session act as a built-in guest user, so lessons before authentication need no login.
+
+Back-end broken files are generated, not hand-edited: each lesson's `breaks.txt` lists edits to `api-server/`, and `node scripts/make-broken.js` (in `mcp-server/`) rewrites the `broken/api/...` files. Run it after changing `api-server/`; `npm test` fails if a broken file is out of date.
 
 The practice project is a small task board: `task-board` (owns state, loads data), `task-form` (input) and `task-item` (one row), plus pure logic in `src/utils/` (`tasks.ts`, `stats.ts`, and one helper module per foundations lesson) and a fetch wrapper in `src/services/api.ts`.
 
@@ -44,6 +46,7 @@ The practice project is a small task board: `task-board` (owns state, loads data
 | 27 | Build an API with Node.js (`node-api`) | `node:http`, routing, reading the body stream, validation, error-handling middleware, config from env | `api/src/app.js` loses GET /tasks/:id, POST answers 200 with no body, errors crash the process; `api/src/http.js` parses JSON unprotected | The route, 201 with the task and Location, 400 for malformed JSON, one catch that keeps the server alive |
 | 28 | Databases and SQL (`databases`) | Tables, keys, constraints, join tables, JOIN and GROUP BY, N+1 queries, transactions, indexes and EXPLAIN, migrations | `api/migrations/002-lists-and-tags.sql` has no constraints, `api/src/db.js` never turns on foreign keys, `api/src/store.js` loads tags with one query per task and moves tasks without a transaction; the index migration is removed | UNIQUE, composite PRIMARY KEY, foreign keys with CASCADE, `PRAGMA foreign_keys`, a batched tags query, a transaction, `003-index-tasks-by-list.sql` |
 | 29 | API design and input validation (`api-design`) | Schema validation, one error shape, cursor pagination, backwards-compatible changes, OpenAPI | `api/src/validate.js` only checks types and ignores unknown fields; `api/src/app.js` sends errors in three shapes, returns every task, and dropped the old `done` field | A full schema validator, `sendError` everywhere, `limit` and `cursor` with a `Link` header, `done` accepted and returned alongside `completed` |
+| 30 | Authentication and authorization (`auth`) | Password hashing, sessions and JWTs, ownership checks, HttpOnly/Secure/SameSite cookies, OAuth overview | `api/src/auth.js` stores plain passwords and decodes tokens without verifying them; `api/src/app.js` lets anyone PATCH or DELETE any task and returns the token in the body; `api/notes/token-storage.md` is empty | scrypt with a salt, `user.id` passed to the store, signature/alg/exp checks, a session cookie, written reasoning |
 
 ## How checks work
 
@@ -70,4 +73,4 @@ Lessons 11 onward follow the roadmap in issue #30, in its order.
 
 ## Next
 
-The rest of the back-end step (authentication, security, Docker) builds on the same `api/` app.
+The rest of the back-end step (security, Docker) builds on the same `api/` app.
