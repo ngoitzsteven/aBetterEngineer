@@ -1,0 +1,6 @@
+# Never sent to docker build: smaller, faster builds, and no secrets or local data inside images.
+node_modules
+data
+.env
+.git
+*.log

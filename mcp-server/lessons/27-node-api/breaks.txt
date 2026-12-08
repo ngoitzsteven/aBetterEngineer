@@ -22,10 +22,10 @@
     sendJson(res, 200, present(task));
   });
 
-  // PUT replaces the whole task at a known id, creating it if needed. Sending it twice changes nothing
+  // A printable HTML page for one task.
 =======
   // One task: /tasks/:id
-  // PUT replaces the whole task at a known id, creating it if needed. Sending it twice changes nothing
+  // A printable HTML page for one task.
 >>>>>>> broken
 <<<<<<< working
     } catch (err) {

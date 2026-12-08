@@ -38,5 +38,7 @@ The `.ts` files (logic, data, debugging, and lessons 11 to 14 and 18 to 21) are 
 | 28. Databases and SQL | `28-databases/sql-guide.md` |
 | 29. API design and input validation | `29-api-design/api-contract.md` |
 | 30. Authentication and authorization | `30-auth/auth-guide.md` |
+| 31. Web security fundamentals | `31-security/security-guide.md` |
+| 32. Containers with Docker | `32-docker/docker-guide.md` |
 
 Lessons never change these files.

@@ -140,3 +140,33 @@ test('register, log in with an HttpOnly cookie, and see only your own tasks', as
   // An expired cookie must not stop you logging in again.
   assert.equal((await fetch(`${base}/auth/login`, { method: 'POST', headers: { ...session, Cookie: 'session=expired.x.y' }, body: JSON.stringify(account) })).status, 200);
 });
+
+test('search treats the text as data: quotes and wildcards are literal', async () => {
+  await json('POST', '/tasks', { title: "Call O'Brien" });
+  await json('POST', '/tasks', { title: '50% done' });
+  await json('POST', '/tasks', { title: '500 apples' });
+  const find = async q => (await (await fetch(`${base}/tasks?q=${encodeURIComponent(q)}`)).json()).map(t => t.title);
+  assert.deepEqual(await find("O'Brien"), ["Call O'Brien"]);
+  assert.deepEqual(await find('50%'), ['50% done']);
+  assert.deepEqual(await find("x' OR 1=1 OR title LIKE '"), []);
+});
+
+test('the print page escapes user input and sends a CSP', async () => {
+  const task = await (await json('POST', '/tasks', { title: '<img src=x onerror=alert(1)>', tags: ['<b>'] })).json();
+  const res = await fetch(`${base}/tasks/${task.id}/print`);
+  const html = await res.text();
+  assert.match(res.headers.get('content-type'), /text\/html/);
+  assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
+  assert.ok(!html.includes('<img'));
+  assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
+  assert.ok(html.includes('<li>&lt;b&gt;</li>'));
+});
+
+test('logins are rate limited per email', async () => {
+  const account = { email: 'limit@example.com', password: 'right password' };
+  await json('POST', '/auth/register', account);
+  for (let i = 0; i < 5; i++) assert.equal((await json('POST', '/auth/login', { ...account, password: 'wrong password' })).status, 401);
+  const blocked = await json('POST', '/auth/login', account);
+  assert.equal(blocked.status, 429);
+  assert.ok(Number(blocked.headers.get('retry-after')) > 0);
+});

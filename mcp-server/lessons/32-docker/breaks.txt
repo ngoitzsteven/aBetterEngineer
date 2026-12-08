@@ -1,0 +1,84 @@
+# Edits that turn the working API (api-server/) into this lesson's broken files.
+# Regenerate the broken files with: node scripts/make-broken.js (see that file for the format).
+
+@@ api/Dockerfile
+<<<<<<< working
+# The task API as a container image. Build: docker build -t task-api .   Run: docker compose up
+
+# Stage 1 (build): install every dependency and run the tests. If a test fails, the image is not built.
+FROM node:22-alpine AS build
+WORKDIR /app
+# Package files first, on their own: this layer and the npm ci below are reused from the cache until the
+# dependencies change, instead of reinstalling everything after every code edit.
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm test
+
+# Stage 2 (runtime): only what the server needs to run. Tests and dev tools stay behind in stage 1.
+FROM node:22-alpine
+ENV NODE_ENV=production
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/src ./src
+COPY --from=build /app/migrations ./migrations
+# The database lives in /app/data, which compose mounts as a volume so it survives new containers.
+RUN mkdir -p data && chown node:node data
+# Run as the unprivileged "node" user from the base image, not root.
+USER node
+ENV PORT=4000 DB_FILE=/app/data/tasks.db
+EXPOSE 4000
+HEALTHCHECK --interval=30s --timeout=3s CMD node -e "fetch('http://localhost:4000/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+# Exec form (a JSON array): node is process 1 and receives stop signals directly.
+CMD ["node", "src/server.js"]
+=======
+# The task API as a container image. Build: docker build -t task-api .   Run: docker compose up
+FROM node:22
+WORKDIR /app
+COPY . .
+RUN npm install
+CMD ["npm", "start"]
+>>>>>>> broken
+
+@@ api/.dockerignore
+<<<<<<< working
+# Never sent to docker build: smaller, faster builds, and no secrets or local data inside images.
+node_modules
+data
+.env
+.git
+*.log
+=======
+node_modules
+>>>>>>> broken
+
+@@ api/compose.yaml
+<<<<<<< working
+# Runs the API with its data in a named volume: docker compose up --build
+# SESSION_SECRET is read from your shell or from .env next to this file (never written here).
+services:
+  api:
+    build: .
+    ports:
+      - "4000:4000"
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      ALLOWED_ORIGIN: http://localhost:3333
+    volumes:
+      - task-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  task-data:
+=======
+# Runs the API: docker compose up --build
+services:
+  api:
+    build: .
+    ports:
+      - "4000:4000"
+    environment:
+      SESSION_SECRET: my-session-secret
+      ALLOWED_ORIGIN: http://localhost:3333
+>>>>>>> broken
